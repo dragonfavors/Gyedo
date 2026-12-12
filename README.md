@@ -6,6 +6,16 @@
 
 프로젝트의 이전 이름은 `Stylet.MvvmToolkit`입니다. 패키지는 `Gyedo.Core`, `Gyedo.Wpf`, `Gyedo.Templates`, 코드 네임스페이스는 `Gyedo`를 사용합니다. 호스트 API는 `ConfigureGyedo`·`StartGyedoAsync`·`ShutdownGyedoAsync`, 템플릿 명령은 `dotnet new gyedo`입니다. XAML 네임스페이스는 `https://github.com/dragonfavors/Gyedo`로 변경했으며 이전 이름의 호환 별칭은 제공하지 않습니다.
 
+## 직접 실행해 보기
+
+[Gyedo Playground](Samples/Gyedo.Samples.Playground)에서 여행지를 바꾸거나 로딩을 취소하면서 화면 수명주기를 확인할 수 있습니다. 오른쪽에는 실제 호출 순서가 최신순으로 표시됩니다. **코드 보기**를 누르면 현재 실습의 C#과 XAML을 설명과 함께 볼 수 있습니다.
+
+Windows에서 .NET 10 SDK로 저장소 루트에서 실행합니다.
+
+```powershell
+dotnet run --project Samples/Gyedo.Samples.Playground
+```
+
 ## 사용 문서
 
 [한국어 사용 가이드와 전체 목차](https://github.com/dragonfavors/Gyedo/wiki)에서 현재 구현에 맞는 설명과 예제를 확인할 수 있습니다.

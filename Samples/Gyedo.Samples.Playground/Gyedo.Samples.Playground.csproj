@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Gyedo.Playground</AssemblyName>
+    <RootNamespace>Gyedo.Samples.Playground</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Gyedo.Wpf\Gyedo.Wpf.csproj" />
+    <!-- 실행 중인 예제와 같은 소스를 오프라인에서도 읽을 수 있게 포함합니다. -->
+    <EmbeddedResource Include="*.cs;*.xaml;Lessons\*.cs;Lessons\*.xaml" LogicalName="Source.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

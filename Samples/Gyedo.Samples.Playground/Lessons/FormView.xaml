@@ -1,0 +1,41 @@
+<UserControl x:Class="Gyedo.Samples.Playground.FormView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Title}" Text="여행 일정 등록" Margin="0,0,0,22"/>
+                <TextBlock Style="{StaticResource Label}" Text="여행 이름 · 2~24자"/>
+                <TextBox x:Name="TitleInput" Style="{StaticResource Field}" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"
+                         Margin="0,7,0,0" AutomationProperties.Name="여행 이름"/>
+                <ItemsControl ItemsSource="{Binding ElementName=TitleInput, Path=(Validation.Errors)}" DisplayMemberPath="ErrorContent"
+                              Foreground="#B6323D" FontSize="13" Margin="0,5,0,0" MinHeight="19"/>
+                <TextBlock Style="{StaticResource Label}" Text="기간 · 1~30일" Margin="0,10,0,0"/>
+                <TextBox x:Name="DaysInput" Style="{StaticResource Field}" Text="{Binding Days, UpdateSourceTrigger=PropertyChanged}"
+                         Margin="0,7,0,0" AutomationProperties.Name="여행 기간"/>
+                <ItemsControl ItemsSource="{Binding ElementName=DaysInput, Path=(Validation.Errors)}" DisplayMemberPath="ErrorContent"
+                              Foreground="#B6323D" FontSize="13" Margin="0,5,0,0" MinHeight="19"/>
+                <DockPanel Margin="0,16,0,20">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="일정 등록" Command="{Binding RegisterCommand}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource Button}" Content="오류 예시" Command="{Binding FillInvalidCommand}"/>
+                        <Button Style="{StaticResource Button}" Margin="8,0,0,0" Content="정상 예시" Command="{Binding FillExampleCommand}"/>
+                    </StackPanel>
+                </DockPanel>
+                <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,15,0,0">
+                    <StackPanel>
+                        <TextBlock Text="최근 등록한 일정" Style="{StaticResource Label}"/>
+                        <TextBlock Text="{Binding LastTrip}" Margin="0,6,0,0" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Guide}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Method}" Text="IModelValidator  +  RelayCommand"/>
+                <TextBlock Style="{StaticResource Body}" Margin="0,5,0,0"
+                           Text="Gyedo가 속성이 바뀔 때마다 검증기를 호출합니다. 오류 상태가 바뀌면 NotifyCanExecuteChanged로 등록 버튼을 갱신합니다."/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
