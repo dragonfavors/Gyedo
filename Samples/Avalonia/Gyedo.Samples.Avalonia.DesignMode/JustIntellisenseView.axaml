@@ -1,0 +1,7 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Gyedo.Samples.DesignMode"
+        x:Class="Gyedo.Samples.DesignMode.JustIntellisenseView"
+        x:DataType="local:JustIntellisenseViewModel">
+    <TextBox PlaceholderText="x:DataType으로 속성 자동 완성" Text="{Binding TextBoxText}"/>
+</UserControl>

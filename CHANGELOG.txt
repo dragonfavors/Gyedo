@@ -4,6 +4,10 @@ Gyedo Changelog
 Unreleased
 ----------
 
+ - Gyedo.Core에 창 서비스 계약과 View 탐색 규칙을 두고 Gyedo.Avalonia 데스크톱 어댑터를 추가합니다.
+ - Source와 Samples를 분리하고 WPF·Avalonia 샘플 11종이 ViewModel을 공유합니다.
+ - Avalonia Headless 테스트와 gyedo-avalonia 템플릿, 두 플랫폼의 배포 검증을 추가합니다.
+
  - 프로젝트 이름을 계도(Gyedo)로 변경합니다. 패키지는 Gyedo.Core, Gyedo.Wpf, Gyedo.Templates이며 네임스페이스는 Gyedo를 사용합니다.
  - 호스트 API를 ConfigureGyedo/StartGyedoAsync/ShutdownGyedoAsync로, XAML 네임스페이스를 https://github.com/dragonfavors/Gyedo로 변경합니다.
  - 이전 이름의 호환 별칭은 제공하지 않습니다. 아래 과거 변경 이력의 Stylet 표기는 당시 이름입니다.

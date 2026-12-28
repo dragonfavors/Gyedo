@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Gyedo.Samples.Playground"
+        x:Class="Gyedo.Samples.Playground.PlaceView">
+    <UserControl.Resources><local:LandscapeConverter x:Key="Landscape"/></UserControl.Resources>
+    <StackPanel>
+        <Grid>
+            <Viewbox Stretch="Uniform">
+                <Border Width="720" Height="230" CornerRadius="12" Background="{Binding DisplayName, Converter={StaticResource Landscape}}"/>
+            </Viewbox>
+            <Border CornerRadius="12">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,100%" EndPoint="70%,45%">
+                        <GradientStop Color="#B5072039" Offset="0"/>
+                        <GradientStop Color="#00112445" Offset="0.77"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid Margin="22,18">
+                    <Border VerticalAlignment="Top" HorizontalAlignment="Right" Background="#EBFFFFFF" Padding="11,5" CornerRadius="14">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Ellipse Width="7" Height="7" Fill="#079C73" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding ScreenState}" FontSize="13" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel VerticalAlignment="Bottom">
+                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="15" Foreground="White"/>
+                        <TextBlock Text="{Binding Landmark}" FontWeight="Bold" FontSize="30" Foreground="White" Margin="0,2,0,3"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+        <UniformGrid Columns="4" Margin="0,21,0,3">
+            <Border BorderBrush="{StaticResource Line}" BorderThickness="0">
+                <StackPanel HorizontalAlignment="Center" Spacing="4">
+                    <TextBlock Classes="label" Text="초기화"/>
+                    <TextBlock Text="{Binding Initializations}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+            <Border BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+                <StackPanel HorizontalAlignment="Center" Spacing="4">
+                    <TextBlock Classes="label" Text="활성화"/>
+                    <TextBlock Text="{Binding Activations}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{StaticResource Blue}"/>
+                </StackPanel>
+            </Border>
+            <Border BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+                <StackPanel HorizontalAlignment="Center" Spacing="4">
+                    <TextBlock Classes="label" Text="비활성화"/>
+                    <TextBlock Text="{Binding Deactivations}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+            <Border BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+                <StackPanel HorizontalAlignment="Center" Spacing="4">
+                    <TextBlock Classes="label" Text="종료"/>
+                    <TextBlock Text="{Binding Closures}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+    </StackPanel>
+</UserControl>

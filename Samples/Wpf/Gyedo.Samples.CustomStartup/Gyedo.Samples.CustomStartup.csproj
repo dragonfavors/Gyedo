@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <StartupObject>Gyedo.Samples.CustomStartup.App</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+    <Compile Include="..\..\Shared\CustomStartup\**\*.cs" LinkBase="Shared" />
+    <ProjectReference Include="..\..\..\Source\Gyedo.Wpf\Gyedo.Wpf.csproj" />
+  </ItemGroup>
+</Project>

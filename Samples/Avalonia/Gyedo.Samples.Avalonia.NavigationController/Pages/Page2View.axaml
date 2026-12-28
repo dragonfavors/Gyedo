@@ -1,0 +1,9 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Gyedo.Samples.NavigationController.Pages.Page2View">
+    <StackPanel Spacing="12">
+        <TextBlock Text="This is page 2"/>
+        <TextBlock Text="{Binding Initiator, StringFormat='You got here from {0}'}"/>
+        <Button Command="{Binding NavigateToPage1Command}">Go to page 1</Button>
+    </StackPanel>
+</UserControl>

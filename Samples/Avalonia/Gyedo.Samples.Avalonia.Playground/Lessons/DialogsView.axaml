@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Gyedo.Samples.Playground.DialogsView">
+    <StackPanel>
+        <Border Classes="card">
+            <StackPanel>
+                <Border Height="150" CornerRadius="10" Background="{StaticResource Jeju}"/>
+                <TextBlock Text="제주 여행 메모" Classes="title" Margin="0,20,0,10"/>
+                <Grid MinHeight="47">
+                    <TextBlock TextWrapping="Wrap" FontSize="16" Text="{Binding Memo}"/>
+                    <TextBlock Classes="body" IsVisible="{Binding Memo, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                               Text="메모가 비어 있습니다. 새 내용을 작성해 보세요."/>
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,20,0,0">
+                    <Button Classes="primary" Command="{Binding EditCommand}" Content="메모 편집"/>
+                    <Button Command="{Binding DeleteCommand}" Content="메모 삭제"
+                            IsEnabled="{Binding Memo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                </StackPanel>
+                <TextBlock Text="{Binding Result}" Classes="body" Margin="0,16,0,0"/>
+            </StackPanel>
+        </Border>
+        <Border Classes="guide">
+            <StackPanel Spacing="5">
+                <TextBlock Text="IWindowService.ShowDialogAsync" Classes="code"/>
+                <TextBlock Classes="body" Text="편집 창에서 RequestCloseAsync(true)를 호출하면 창이 닫힌 뒤 결과를 받습니다. CanCloseAsync가 false를 반환하면 편집을 계속할 수 있습니다."/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

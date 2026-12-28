@@ -1,0 +1,5 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Gyedo.Samples.TabNavigation.Page1View">
+    <TextBlock Text="This is page 1" Margin="12"/>
+</UserControl>

@@ -1,0 +1,6 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:g="https://github.com/dragonfavors/Gyedo"
+        x:Class="Gyedo.Samples.RedditBrowser.Pages.SubredditView">
+    <ContentControl g:View.Model="{Binding ActiveItem}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+</UserControl>

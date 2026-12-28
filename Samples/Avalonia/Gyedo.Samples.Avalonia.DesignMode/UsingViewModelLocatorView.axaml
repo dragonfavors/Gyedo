@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Gyedo.Samples.DesignMode"
+        x:Class="Gyedo.Samples.DesignMode.UsingViewModelLocatorView">
+    <UserControl.Resources><local:ViewModelLocator x:Key="Locator"/></UserControl.Resources>
+    <DockPanel DataContext="{Binding UsingViewModelLocatorViewModel, Source={StaticResource Locator}}">
+        <Button DockPanel.Dock="Right" Command="{Binding DoSomethingCommand}">Locator</Button>
+        <TextBox Text="{Binding TextBoxText}"/>
+    </DockPanel>
+</UserControl>

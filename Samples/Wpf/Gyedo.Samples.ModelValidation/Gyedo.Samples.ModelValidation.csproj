@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="10.4.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Shared\ModelValidation\**\*.cs" LinkBase="Shared" />
+    <ProjectReference Include="..\..\..\Source\Gyedo.Wpf\Gyedo.Wpf.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Antony Male;dragonfavors",
+  "classifications": ["Common", "Avalonia", "MVVM", "Gyedo"],
+  "name": "Gyedo Avalonia Application",
+  "description": ".NET 10용 Gyedo Avalonia 데스크톱 애플리케이션",
+  "identity": "Gyedo.Templates.Avalonia",
+  "shortName": "gyedo-avalonia",
+  "tags": { "language": "C#", "type": "project" },
+  "sourceName": "Company.GyedoAvalonia1",
+  "preferNameDirectory": true,
+  "defaultName": "GyedoAvaloniaApp1"
+}

@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Gyedo.Samples.MasterDetail.ShellView"
+        Width="590" Height="300" WindowStartupLocation="CenterScreen">
+    <Grid ColumnDefinitions="*,*" Margin="18" ColumnSpacing="20">
+        <DockPanel>
+            <Button DockPanel.Dock="Bottom" Command="{Binding AddEmployeeCommand}" Margin="0,12,0,0">Hire Employee</Button>
+            <ListBox ItemsSource="{Binding Employees}" SelectedItem="{Binding SelectedEmployee}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Command="{Binding $parent[ListBox].DataContext.RemoveEmployeeCommand}"
+                                    CommandParameter="{Binding}">Fire</Button>
+                            <TextBlock VerticalAlignment="Center" Text="{Binding Name}"/>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+        <StackPanel Grid.Column="1" Spacing="8" DataContext="{Binding SelectedEmployee}">
+            <TextBlock Text="Name"/>
+            <TextBox Text="{Binding Name}"/>
+        </StackPanel>
+    </Grid>
+</Window>

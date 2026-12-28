@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Source\Gyedo.Core\Gyedo.Core.csproj" />
+    <Compile Include="..\..\Shared\ModelValidation\**\*.cs;..\..\Shared\RedditBrowser\**\*.cs"
+             Exclude="..\..\Shared\**\Bootstrapper.cs" LinkBase="Shared" />
+    <PackageReference Include="FluentValidation" Version="10.4.0" />
+    <PackageReference Include="RestEase" Version="1.5.5" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Moq" Version="4.12.0" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,25 @@
+{
+  "solution": {
+    "path": "..\\Gyedo.sln",
+    "projects": [
+      "Source\\Gyedo.Avalonia\\Gyedo.Avalonia.csproj",
+      "Source\\Gyedo.Core\\Gyedo.Core.csproj",
+      "Source\\Gyedo.Templates\\Gyedo.Templates.csproj",
+      "Source\\Tests\\Gyedo.Avalonia.Tests\\Gyedo.Avalonia.Tests.csproj",
+      "Source\\Tests\\Gyedo.Core.Tests\\Gyedo.Core.Tests.csproj",
+      "Source\\Gyedo.Templates\\templates\\GyedoAvalonia-CSharp\\Company.GyedoAvalonia1.csproj",
+      "Samples\\Avalonia\\Gyedo.Samples.Avalonia.CustomStartup\\Gyedo.Samples.Avalonia.CustomStartup.csproj",
+      "Samples\\Avalonia\\Gyedo.Samples.Avalonia.DesignMode\\Gyedo.Samples.Avalonia.DesignMode.csproj",
+      "Samples\\Avalonia\\Gyedo.Samples.Avalonia.Hello\\Gyedo.Samples.Avalonia.Hello.csproj",
+      "Samples\\Avalonia\\Gyedo.Samples.Avalonia.HelloDialog\\Gyedo.Samples.Avalonia.HelloDialog.csproj",
+      "Samples\\Avalonia\\Gyedo.Samples.Avalonia.MasterDetail\\Gyedo.Samples.Avalonia.MasterDetail.csproj",
+      "Samples\\Avalonia\\Gyedo.Samples.Avalonia.ModelValidation\\Gyedo.Samples.Avalonia.ModelValidation.csproj",
+      "Samples\\Avalonia\\Gyedo.Samples.Avalonia.NavigationController\\Gyedo.Samples.Avalonia.NavigationController.csproj",
+      "Samples\\Avalonia\\Gyedo.Samples.Avalonia.OverridingViewManager\\Gyedo.Samples.Avalonia.OverridingViewManager.csproj",
+      "Samples\\Avalonia\\Gyedo.Samples.Avalonia.Playground\\Gyedo.Samples.Avalonia.Playground.csproj",
+      "Samples\\Avalonia\\Gyedo.Samples.Avalonia.RedditBrowser\\Gyedo.Samples.Avalonia.RedditBrowser.csproj",
+      "Samples\\Avalonia\\Gyedo.Samples.Avalonia.TabNavigation\\Gyedo.Samples.Avalonia.TabNavigation.csproj",
+      "Samples\\Tests\\Gyedo.Samples.Tests\\Gyedo.Samples.Tests.csproj"
+    ]
+  }
+}

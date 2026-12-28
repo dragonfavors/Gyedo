@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Gyedo.Samples.TabNavigation</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Shared\TabNavigation\**\*.cs" LinkBase="Shared" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Gyedo.Samples.OverridingViewManager</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Shared\OverridingViewManager\**\*.cs" LinkBase="Shared" />
+  </ItemGroup>
+</Project>

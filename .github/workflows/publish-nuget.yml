@@ -31,43 +31,52 @@ jobs:
           }
           "version=$($Matches.version)" >> $env:GITHUB_OUTPUT
 
-      - name: Run Core and WPF tests
-        run: dotnet test Gyedo.sln -c Release -m:1
+      - name: Build libraries, templates and samples
+        run: dotnet build Gyedo.sln -c Release -m:1
+
+      - name: Run Core, WPF, Avalonia and shared sample tests
+        run: dotnet test Gyedo.sln -c Release -m:1 --no-build
 
       - name: Build release packages
         shell: pwsh
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
-          $template = Get-Item 'Gyedo.Templates/templates/GyedoApplication-CSharp/Company.GyedoApplication1.csproj'
-          [xml]$project = Get-Content $template -Raw
-          $reference = $project.SelectSingleNode('//PackageReference[@Include="Gyedo.Wpf"]')
-          $reference.SetAttribute('Version', $env:RELEASE_VERSION)
-          $project.Save($template.FullName)
-          foreach ($id in 'Gyedo.Core', 'Gyedo.Wpf', 'Gyedo.Templates') {
-            dotnet pack "$id/$id.csproj" -c Release "-p:Version=$env:RELEASE_VERSION" -o artifacts
+          foreach ($template in Get-ChildItem Source/Gyedo.Templates/templates/*/*.csproj) {
+            [xml]$project = Get-Content $template -Raw
+            $reference = $project.SelectSingleNode('//PackageReference[@Include="Gyedo.Wpf" or @Include="Gyedo.Avalonia"]')
+            $reference.SetAttribute('Version', $env:RELEASE_VERSION)
+            $project.Save($template.FullName)
+          }
+          foreach ($id in 'Gyedo.Core', 'Gyedo.Wpf', 'Gyedo.Avalonia', 'Gyedo.Templates') {
+            dotnet pack "Source/$id/$id.csproj" -c Release "-p:Version=$env:RELEASE_VERSION" -o artifacts
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
 
-      - name: Build an app from the packaged template
+      - name: Build WPF and Avalonia apps from the packaged templates
         shell: pwsh
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           $feed = (Resolve-Path artifacts).Path
-          $app = Join-Path $env:RUNNER_TEMP 'GyedoSmoke'
           dotnet new install "$feed/Gyedo.Templates.$env:RELEASE_VERSION.nupkg"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          dotnet new gyedo -n GyedoSmoke -o $app
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          # The clean runner has restored the external dependencies during the test build.
-          dotnet restore "$app/GyedoSmoke.csproj" --source $feed
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $assets = Get-Content "$app/obj/project.assets.json" -Raw | ConvertFrom-Json -AsHashtable
-          foreach ($id in 'Gyedo.Core', 'Gyedo.Wpf') {
-            if (-not $assets.libraries.Contains("$id/$env:RELEASE_VERSION")) { throw "Unexpected $id version" }
+          foreach ($platform in 'Wpf', 'Avalonia') {
+            $name = "GyedoSmoke$platform"
+            $app = Join-Path $env:RUNNER_TEMP $name
+            $template = if ($platform -eq 'Wpf') { 'gyedo' } else { 'gyedo-avalonia' }
+            dotnet new $template -n $name -o $app
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            # External dependencies were restored during the solution build.
+            dotnet restore "$app/$name.csproj" --source $feed
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $assets = Get-Content "$app/obj/project.assets.json" -Raw | ConvertFrom-Json -AsHashtable
+            foreach ($id in 'Gyedo.Core', "Gyedo.$platform") {
+              if (-not $assets.libraries.Contains("$id/$env:RELEASE_VERSION")) { throw "Unexpected $id version" }
+            }
+            dotnet build "$app/$name.csproj" -c Release --no-restore
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
-          dotnet build "$app/GyedoSmoke.csproj" -c Release --no-restore
 
       - uses: actions/upload-artifact@v4
         with:
@@ -99,7 +108,7 @@ jobs:
           PACKAGE_VERSION: ${{ needs.package.outputs.version }}
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
-          for id in Gyedo.Core Gyedo.Wpf Gyedo.Templates; do
+          for id in Gyedo.Core Gyedo.Wpf Gyedo.Avalonia Gyedo.Templates; do
             dotnet nuget push "artifacts/$id.$PACKAGE_VERSION.nupkg" \
               --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
           done

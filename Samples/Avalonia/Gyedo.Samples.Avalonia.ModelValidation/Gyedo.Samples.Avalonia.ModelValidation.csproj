@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Gyedo.Samples.ModelValidation</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Shared\ModelValidation\**\*.cs" LinkBase="Shared" />
+    <PackageReference Include="FluentValidation" Version="10.4.0" />
+  </ItemGroup>
+</Project>

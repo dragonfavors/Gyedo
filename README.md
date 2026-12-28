@@ -4,17 +4,23 @@
 
 계도(鷄刀)는 “닭 잡는 데 소 잡는 칼은 필요 없다”는 생각에서 만든 프로젝트 이름입니다. 원본 Stylet과 API·패키지 호환성을 제공하지 않습니다.
 
-프로젝트의 이전 이름은 `Stylet.MvvmToolkit`입니다. 패키지는 `Gyedo.Core`, `Gyedo.Wpf`, `Gyedo.Templates`, 코드 네임스페이스는 `Gyedo`를 사용합니다. 호스트 API는 `ConfigureGyedo`·`StartGyedoAsync`·`ShutdownGyedoAsync`, 템플릿 명령은 `dotnet new gyedo`입니다. XAML 네임스페이스는 `https://github.com/dragonfavors/Gyedo`로 변경했으며 이전 이름의 호환 별칭은 제공하지 않습니다.
+프로젝트의 이전 이름은 `Stylet.MvvmToolkit`입니다. 공통 코어는 `Gyedo.Core`이고 데스크톱 앱은 `Gyedo.Wpf` 또는 `Gyedo.Avalonia`를 참조합니다. 호스트 API는 `ConfigureGyedo`·`StartGyedoAsync`·`ShutdownGyedoAsync`, 템플릿 명령은 WPF용 `dotnet new gyedo`와 Avalonia용 `dotnet new gyedo-avalonia`입니다. XAML 네임스페이스는 `https://github.com/dragonfavors/Gyedo`로 변경했으며 이전 이름의 호환 별칭은 제공하지 않습니다.
 
 ## 직접 실행해 보기
 
-[Gyedo Playground](Samples/Gyedo.Samples.Playground)에서 여행지를 바꾸거나 로딩을 취소하면서 화면 수명주기를 확인할 수 있습니다. 오른쪽에는 실제 호출 순서가 최신순으로 표시됩니다. **코드 보기**를 누르면 현재 실습의 C#과 XAML을 설명과 함께 볼 수 있습니다.
+[Gyedo Playground](Samples/README.md)는 같은 ViewModel을 WPF와 Avalonia에서 실행하는 실습 앱입니다. 여행지를 바꾸거나 로딩을 취소하면서 오른쪽에서 실제 호출 기록을 확인하세요. **코드 보기**에서 현재 화면의 C#과 XAML 또는 AXAML을 볼 수 있습니다.
 
-Windows에서 .NET 10 SDK로 저장소 루트에서 실행합니다.
+.NET 10 SDK를 설치하고 저장소 루트에서 원하는 앱을 실행합니다.
 
 ```powershell
-dotnet run --project Samples/Gyedo.Samples.Playground
+# Avalonia 데스크톱
+dotnet run --project Samples/Avalonia/Gyedo.Samples.Avalonia.Playground
+
+# WPF (Windows)
+dotnet run --project Samples/Wpf/Gyedo.Samples.Playground
 ```
+
+[플랫폼별 샘플 11종](Samples/README.md) · [Avalonia 시작 코드](Samples/Avalonia/Gyedo.Samples.Avalonia.Hello/App.axaml.cs) · [WPF 시작 코드](Samples/Wpf/Gyedo.Samples.Hello/App.xaml)
 
 ## 사용 문서
 
@@ -51,22 +57,54 @@ Stylet은 Antony Male이 만든 WPF용 ViewModel 중심 MVVM 프레임워크입�
 
 그 첫 단계로 XAML Action 계열과 `View.ActionTarget`을 제거했습니다. 메서드 이름을 해석하고 호출 대상을 추적하던 자체 연결 계층을 줄이고, WPF의 명시적인 명령 바인딩과 이벤트 처리를 사용합니다.
 
-공통 코어와 WPF 구현을 분리하고, 공통 코어에 CommunityToolkit.Mvvm 8.4.2를 통합했습니다. 자체 `PropertyChangedBase`를 제거하고 Toolkit의 속성 알림 API로 통일했습니다. Avalonia 어댑터는 아직 구현하지 않았습니다.
+공통 코어에는 CommunityToolkit.Mvvm 8.4.2를 통합했습니다. 자체 `PropertyChangedBase`를 제거하고 Toolkit의 속성 알림 API로 통일했습니다.
 
 ## 프로젝트 구조
 
+루트의 [Gyedo.sln](Gyedo.sln)은 라이브러리와 샘플을 폴더로 구분합니다. UI 구현은 서로 참조하지 않습니다.
+
 | 프로젝트 | 대상 | 역할 |
 |---|---|---|
-| [Gyedo.Core](Gyedo.Core/Gyedo.Core.csproj) | `net10.0` | Toolkit 기반 속성 알림, 화면 수명주기·탐색, 검증, 컬렉션, 메시징, 로깅, 디스패처 계약 |
-| [Gyedo.Wpf — WPF 구현](Gyedo.Wpf/Gyedo.Wpf.csproj) | `net10.0-windows` | Generic Host·Microsoft DI 초기화, View 연결, 창·메시지 박스, WPF Dispatcher·디자인 모드 |
-| [공통 테스트](Gyedo.Core.Tests/Gyedo.Core.Tests.csproj) | `net10.0` | WPF 없이 공통 동작 검증 |
-| [WPF 테스트](Gyedo.Wpf.Tests/Gyedo.Wpf.Tests.csproj) | `net10.0-windows` | WPF 연결과 창 동작 검증 |
+| [Gyedo.Core](Source/Gyedo.Core/Gyedo.Core.csproj) | `net10.0` | Screen·Conductor, 검증, 메시징, View 이름 규칙, IWindowService·IDispatcher 계약 |
+| [Gyedo.Wpf](Source/Gyedo.Wpf/Gyedo.Wpf.csproj) | `net10.0-windows` | WPF View·창·Dispatcher와 Generic Host 연결 |
+| [Gyedo.Avalonia](Source/Gyedo.Avalonia/Gyedo.Avalonia.csproj) | `net10.0` | Avalonia 12 데스크톱 View·창·Dispatcher와 Generic Host 연결 |
+| [Gyedo.Templates](Source/Gyedo.Templates) | .NET CLI | `gyedo`와 `gyedo-avalonia` 프로젝트 템플릿 |
+| [라이브러리 테스트](Source/Tests) | 코어·WPF·Avalonia | 공통 로직, WPF 창, Avalonia Headless UI 검증 |
+| [샘플](Samples) | WPF·Avalonia | `Shared`의 공통 코드와 `Wpf`·`Avalonia`의 플랫폼별 View, 샘플 전용 테스트 |
 
-WPF 프로젝트가 코어를 참조합니다. 코어에는 UI 프레임워크나 DI 컨테이너 구현이 없으며, 공통 타입과 WPF 공개 API는 `Gyedo` 네임스페이스를 사용합니다. 패키지·어셈블리는 `Gyedo.Core`와 `Gyedo.Wpf`로 구분합니다.
+공통 화면 코드는 `using Gyedo;`를 사용합니다. `IWindowService`를 생성자로 받으면 `ShowWindowAsync`, `ShowDialogAsync`, `ShowMessageBoxAsync`, `ConfirmAsync`를 두 플랫폼에서 호출할 수 있습니다. 기존 WPF 앱은 `IWindowManager`로 WPF 전용 버튼과 아이콘도 지정할 수 있습니다.
 
-`Screen`은 실제 View를 보관하지 않습니다. WPF `ViewManager`가 화면의 View를 연결·재사용하고, `OnClosedAsync()`를 호출하기 전에 `ViewReleaseRequested` 알림으로 연결을 해제합니다. 일반 ViewModel은 기존처럼 여러 View에 표시할 수 있습니다. View 로딩은 UI 타입이 없는 `IViewLifecycleAware.ViewLoadedAsync()`를 통해 `OnViewLoadedAsync()` 훅에 전달하며, 화면 활성화와 별개입니다.
+두 플랫폼에서 `g:View.Model`은 ViewModel에 맞는 View를 찾아 연결합니다. `Screen`의 View는 전환 중 재사용하고, `OnClosedAsync` 전에 연결을 해제합니다. 일반 ViewModel은 여러 곳에 표시할 수 있습니다.
 
-공통 `IDispatcher`와 `Execute`는 유지하고, WPF `ApplicationDispatcher`는 Bootstrapper에서 연결합니다. 창·대화상자 API는 이번 단계에서 WPF 구현에 두며, 공통 비동기 대화상자 API는 후속 작업입니다.
+## Avalonia 데스크톱 앱 시작
+
+아래 예시는 저장소의 소스를 참조합니다. .NET 10 Avalonia 데스크톱 프로젝트에 [Gyedo.Avalonia](Source/Gyedo.Avalonia/Gyedo.Avalonia.csproj)를 연결하고 앱에서 `Avalonia.Desktop`과 테마 패키지를 참조합니다. 예제는 Avalonia 12.2.2와 Fluent 테마를 사용합니다.
+
+```csharp
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Threading;
+using Gyedo;
+using Gyedo.Avalonia;
+
+// App 클래스의 메서드
+public override void OnFrameworkInitializationCompleted()
+{
+    base.OnFrameworkInitializationCompleted();
+    if (!Design.IsDesignMode)
+        Dispatcher.UIThread.Post(async () => await new Bootstrapper<ShellViewModel>().StartAsync(this));
+}
+```
+
+`AppBuilder.Configure<App>().UsePlatformDetect().StartWithClassicDesktopLifetime(args)`로 시작합니다. `ShellViewModel`은 `Screen`을 상속하고 같은 네임스페이스의 `ShellView`는 `Window`를 상속합니다. 생성자에서 `InitializeComponent()`를 호출하세요. 앱에서 호스트를 직접 구성하는 경우 [CustomStartup](Samples/Avalonia/Gyedo.Samples.Avalonia.CustomStartup/App.axaml.cs)을 참고하세요.
+
+```xml
+<ContentControl xmlns="https://github.com/avaloniaui"
+                xmlns:g="https://github.com/dragonfavors/Gyedo"
+                g:View.Model="{Binding ActiveItem}" />
+```
+
+`TabControl`은 `ItemsSource`에 `Items`를, `SelectedItem`에 `ActiveItem`을 단방향으로 바인딩하고 `g:ConductorSelection.IsEnabled="True"`를 설정합니다. [탭 예제](Samples/Avalonia/Gyedo.Samples.Avalonia.TabNavigation/ShellView.axaml)에서 선택 실패 시 이전 화면으로 돌아가는 연결을 볼 수 있습니다.
 
 ## 원본과의 차이
 
@@ -74,8 +112,8 @@ WPF 프로젝트가 코어를 참조합니다. 코어에는 UI 프레임워크�
 
 | 항목 | 원본 Stylet | 이 저장소 |
 |---|---|---|
-| 대상 프레임워크 | .NET Framework 및 여러 .NET 버전 | 공통 코어 `net10.0`, WPF 구현 `net10.0-windows` |
-| UI 의존성 | 화면 모델에 WPF View 타입 포함 | 공통 코어와 WPF 구현 분리 |
+| 대상 프레임워크 | .NET Framework 및 여러 .NET 버전 | 공통 코어와 Avalonia `net10.0`, WPF 구현 `net10.0-windows` |
+| UI 의존성 | 화면 모델에 WPF View 타입 포함 | 공통 코어와 WPF·Avalonia 구현 분리 |
 | 화면 수명주기와 탐색 | `Screen`, `Conductor` 사용 | 초기화·활성화·비활성화·종료와 자식 정리를 비동기로 통일 |
 | View 탐색·생성·연결 | `ViewManager`, `View.Model` 사용 | 유지 |
 | 창·대화상자 관리 | `WindowManager` 사용 | 유지 |
@@ -156,7 +194,7 @@ this.AlwaysMessenger.Send(new RefreshRequested()); // 생성되어 살아 있는
 
 `IEventAggregator`, `IHandle<T>`와 발행 확장은 제거했습니다. 수신은 `IRecipient<T>.Receive`, 발신은 `IMessenger.Send`를 사용합니다. 기존 생성자 구독은 `AlwaysMessenger`, 최초 활성화~닫기 구독은 `LongMessenger`, 활성 상태 구독은 `Messenger`에 대응합니다. 기반 타입으로의 자동 전달과 UI 스레드 전환은 자동 제공하지 않으므로 메시지 타입·토큰 채널·Dispatcher를 명시합니다.
 
-일반 `Send`는 비동기 수신 작업의 완료까지 기다리지 않습니다. 완료가 필요하면 Toolkit의 요청 메시지로 Task를 응답합니다. [RedditBrowser 샘플](Samples/Gyedo.Samples.RedditBrowser/Pages/TaskbarViewModel.cs)은 `AsyncCollectionRequestMessage<bool>`과 `GetResponsesAsync()`로 모든 Shell의 탐색 완료를 기다립니다.
+일반 `Send`는 비동기 수신 작업의 완료까지 기다리지 않습니다. 완료가 필요하면 Toolkit의 요청 메시지로 Task를 응답합니다. [RedditBrowser 샘플](Samples/Shared/RedditBrowser/Pages/TaskbarViewModel.cs)은 `AsyncCollectionRequestMessage<bool>`과 `GetResponsesAsync()`로 모든 Shell의 탐색 완료를 기다립니다.
 
 ### ViewModel에서 구현할 부분
 
@@ -217,7 +255,7 @@ WPF는 닫기 이벤트를 잠시 취소하고 VM의 종료가 끝난 뒤 실제
 
 일반 UI 실행은 `RunAsync`, 우선순위에 따라 큐에서 처리하거나 다른 UI 작업에 양보하려면 `InvokeAsync`를 사용합니다.
 
-| 공통 우선순위 | WPF 매핑 |
+| 공통 우선순위 | WPF·Avalonia 매핑 |
 |---|---|
 | `Lowest` — 기본값 | `Background` |
 | `Low` | `Input` |
@@ -225,7 +263,7 @@ WPF는 닫기 이벤트를 잠시 취소하고 VM의 종료가 끝난 뒤 실제
 | `High` | `Render` |
 | `Highest` | `Normal` |
 
-공통 계약에는 WPF 타입이 없습니다. Avalonia 등 다른 UI 어댑터도 같은 계약을 구현할 수 있으며, 실제 대응 관계는 각 어댑터가 정합니다. 현재 제공하는 UI 구현은 WPF입니다.
+우선순위는 각 UI 대기열 안에서의 상대적 순서입니다. 두 플랫폼의 렌더링 시점은 다를 수 있습니다.
 
 VM의 비동기 메서드 안에서 사용하는 예입니다. `cancellationToken`은 호출자가 받은 토큰입니다.
 
@@ -240,7 +278,7 @@ string title = await Execute.Dispatcher.InvokeAsync(
     () => this.DisplayName, DispatchPriority.Low);
 ```
 
-- `IDispatcher.InvokeAsync`·`Execute.InvokeAsync`: WPF에서는 UI 스레드에서도 큐에 게시합니다.
+- `IDispatcher.InvokeAsync`·`Execute.InvokeAsync`: WPF와 Avalonia에서는 UI 스레드에서도 큐에 게시합니다.
 - `Execute.RunAsync`: 현재 UI 스레드이면 즉시 시작하고, 아니면 게시합니다. 우선순위로 UI에 양보하려면 위 게시 API를 사용합니다.
 - `Post`는 완료를 기다리지 않습니다. `Send`는 동기 실행·대기이며 같은 UI에서는 직접 실행합니다. 이 메서드들은 `Action`용이므로 async 람다는 `InvokeAsync` 또는 Execute의 Async 메서드에 전달합니다.
 - 토큰은 실행 전 게시를 취소합니다. 시작한 작업은 강제 중단하지 않으므로 예제처럼 내부 작업에도 토큰을 전달합니다. 우선순위는 최초 게시에 적용하며 await 이후의 모든 실행 순서를 보장하지 않습니다.
@@ -257,7 +295,7 @@ WPF 연결 전의 `SynchronousDispatcher`는 현재 스레드에서 즉시 시�
 앱 프로젝트 폴더에서 실행합니다. `<저장소 경로>`는 실제 복제한 위치로 바꿉니다.
 
 ```powershell
-dotnet add reference "<저장소 경로>\Gyedo.Wpf\Gyedo.Wpf.csproj"
+dotnet add reference "<저장소 경로>\Source\Gyedo.Wpf\Gyedo.Wpf.csproj"
 ```
 
 ### 2. 첫 화면 준비
@@ -314,7 +352,7 @@ public class Bootstrapper : Gyedo.Bootstrapper<ShellViewModel>
 
 ## Main부터 직접 구성하기
 
-업데이트 확인, 단일 인스턴스 검사, 네이티브 라이브러리 설정 등을 앱이 직접 제어하려면 [CustomStartup 샘플](Samples/Gyedo.Samples.CustomStartup/App.xaml.cs)을 참고하세요. 일반 `Application` 클래스에서 호스트를 만들며, 별도 Bootstrapper 클래스나 앱 전용 인터페이스는 필요하지 않습니다.
+업데이트 확인, 단일 인스턴스 검사, 네이티브 라이브러리 설정 등을 앱이 직접 제어하려면 [CustomStartup 샘플](Samples/Wpf/Gyedo.Samples.CustomStartup/App.xaml.cs)을 참고하세요. 일반 `Application` 클래스에서 호스트를 만들며, 별도 Bootstrapper 클래스나 앱 전용 인터페이스는 필요하지 않습니다.
 
 프로젝트에서 직접 작성한 `Main`을 진입점으로 지정하고 `App.xaml`을 `Page`로 변경합니다. 네임스페이스는 앱에 맞게 바꿉니다.
 
@@ -362,13 +400,20 @@ await this.Host.Services.GetRequiredService<IWindowManager>()
 
 ## 자동 UI 통합 테스트
 
+Avalonia는 별도 화면 서버 없이 Headless 테스트를 실행할 수 있습니다. 전용 필터에는 공통 코어·Avalonia·샘플 테스트와 Avalonia 앱만 포함됩니다.
+
+```powershell
+dotnet build Samples/Gyedo.Avalonia.slnf
+dotnet test Source/Tests/Gyedo.Avalonia.Tests
+```
+
 Windows에서 다음 명령으로 실제 WPF UI 흐름을 검증합니다.
 
 ```powershell
-dotnet test Gyedo.Wpf.Tests/Gyedo.Wpf.Tests.csproj --filter "TestCategory=WpfIntegration"
+dotnet test Source/Tests/Gyedo.Wpf.Tests/Gyedo.Wpf.Tests.csproj --filter "TestCategory=WpfIntegration"
 ```
 
-[WpfUiFlowTests](Gyedo.Wpf.Tests/WpfUiFlowTests.cs)는 실제 ViewManager·WindowManager·기본 탭 스타일·Dispatcher를 사용합니다. 창은 화면 밖에 표시하고, 버튼은 UI Automation으로 호출하며 탭 선택은 WPF 컨트롤에서 변경합니다.
+[WpfUiFlowTests](Source/Tests/Gyedo.Wpf.Tests/WpfUiFlowTests.cs)는 실제 ViewManager·WindowManager·기본 탭 스타일·Dispatcher를 사용합니다. 창은 화면 밖에 표시하고, 버튼은 UI Automation으로 호출하며 탭 선택은 WPF 컨트롤에서 변경합니다.
 
 - 창 표시·DataContext·제목·텍스트·명령 바인딩
 - 모달 대화상자 확인·취소와 기본 메시지 박스 버튼 결과
@@ -382,7 +427,7 @@ UI 이벤트·Task 완료를 기다리며, 종료 시 창과 전역 Dispatcher �
 
 모든 프로젝트는 .NET 10을 대상으로 합니다. 공통 코어와 공통 테스트는 .NET 10 SDK만으로 빌드·실행할 수 있으며, WPF 프로젝트·샘플·템플릿은 Windows가 필요합니다. 이전 대상 프레임워크는 지원하지 않습니다.
 
-공통 기능만 사용하는 프로젝트는 `Gyedo.Core`를 참조합니다. WPF 애플리케이션은 `Gyedo.Wpf`를 참조하면 코어가 함께 포함됩니다. 기존 소비 프로젝트는 패키지·네임스페이스·XAML 주소를 변경하고 다시 빌드해야 합니다.
+공통 기능만 사용하는 프로젝트는 `Gyedo.Core`를 참조합니다. 애플리케이션은 UI에 맞게 `Gyedo.Wpf` 또는 `Gyedo.Avalonia`를 참조하면 코어가 함께 포함됩니다. 기존 소비 프로젝트는 패키지·네임스페이스·XAML 주소를 변경하고 다시 빌드해야 합니다.
 
 | 분리 전 | 분리 후 |
 |---|---|
@@ -395,7 +440,7 @@ UI 이벤트·Task 완료를 기다리며, 종료 시 창과 전역 Dispatcher �
 
 ### Generic Host와 DI
 
-기본 `Bootstrapper<T>`는 `HostBootstrapperBase`를 통해 Generic Host를 사용합니다. `IConfiguration`, `ILogger<T>`, `IOptions<T>`, `IHostedService`를 생성자로 주입할 수 있습니다. Host 패키지는 WPF 구현에만 추가하며, 공통 코어는 호스트에 의존하지 않습니다.
+기본 `Bootstrapper<T>`는 `HostBootstrapperBase`를 통해 Generic Host를 사용합니다. `IConfiguration`, `ILogger<T>`, `IOptions<T>`, `IHostedService`를 생성자로 주입할 수 있습니다. Host 패키지는 WPF와 Avalonia 구현에서 참조하며, 공통 코어는 호스트에 의존하지 않습니다.
 
 ```csharp
 public class Bootstrapper : Gyedo.Bootstrapper<ShellViewModel>
@@ -426,7 +471,7 @@ public class Bootstrapper : Gyedo.Bootstrapper<ShellViewModel>
 
 DI는 Generic Host의 기본 Microsoft DI만 제공합니다. 기존 `StyletIoC` 구현·전용 부트스트래퍼와 별도 컨테이너 예제 프로젝트를 제거했습니다. 다른 컨테이너 지원은 필요할 때 추가합니다.
 
-샘플·템플릿도 Generic Host를 사용하며, 템플릿은 이 저장소에서 빌드한 `Gyedo.Wpf` 패키지를 참조해야 합니다. 원본 `Stylet 1.*` 패키지에는 새 호스트 API가 없습니다.
+샘플과 템플릿도 Generic Host를 사용합니다. 생성한 앱은 해당 플랫폼용 패키지를 참조합니다. 원본 `Stylet 1.*` 패키지에는 새 호스트 API가 없습니다.
 
 | 제거한 StyletIoC 기능 | 이전 방법 |
 |---|---|
@@ -446,7 +491,7 @@ Action 제거는 기존 사용 코드와 호환되지 않는 변경입니다. �
 <Button Command="{Binding SaveCommand}" />
 ```
 
-`SaveCommand`는 Toolkit의 `[RelayCommand]`로 생성하거나 직접 구현할 수 있습니다. 샘플과 통합 테스트 앱의 `DelegateCommand`는 모두 생성 명령으로 교체했습니다. 기존 XAML의 명령 이름은 유지합니다. 생성 속성과 명령의 기본 연동은 [Hello 샘플](Samples/Gyedo.Samples.Hello/ShellViewModel.cs)을 참고하세요.
+`SaveCommand`는 Toolkit의 `[RelayCommand]`로 생성하거나 직접 구현할 수 있습니다. 샘플과 통합 테스트 앱의 `DelegateCommand`는 모두 생성 명령으로 교체했습니다. 기존 XAML의 명령 이름은 유지합니다. 생성 속성과 명령의 기본 연동은 [Hello 샘플](Samples/Shared/Hello/ShellViewModel.cs)을 참고하세요.
 
 실행 조건은 `[RelayCommand(CanExecute = nameof(CanSave))]`로 지정합니다. 조건에 영향을 주는 생성 속성에는 `[NotifyCanExecuteChangedFor(nameof(SaveCommand))]`를 붙이고, 검증 결과처럼 별도로 바뀌는 상태는 `SaveCommand.NotifyCanExecuteChanged()`로 갱신합니다. `CanSave`라는 이름만으로 자동 연결되지는 않습니다.
 
@@ -475,7 +520,7 @@ public partial class UserViewModel : Screen
 
 위 코드는 변경 알림을 제공하는 `Name` 속성을 생성합니다. `Conductor`를 상속한 ViewModel에서도 사용할 수 있습니다.
 
-ModelValidation과 RedditBrowser의 Fody 의존성·설정은 제거했습니다. 해당 ViewModel은 `[ObservableProperty]`를 사용하며, 종속 속성은 `[NotifyPropertyChangedFor]`로 명시합니다. [ModelValidation 샘플](Samples/Gyedo.Samples.ModelValidation/Pages/UserViewModel.cs)은 생성 속성의 자동 검증, 비밀번호 확인 재검증, 제출 버튼의 상태 갱신을 보여 줍니다. 샘플의 Toolkit 패키지 참조는 `Samples/Directory.Build.props`에서 공통으로 관리합니다.
+ModelValidation과 RedditBrowser의 Fody 의존성·설정은 제거했습니다. 해당 ViewModel은 `[ObservableProperty]`를 사용하며, 종속 속성은 `[NotifyPropertyChangedFor]`로 명시합니다. [ModelValidation 샘플](Samples/Shared/ModelValidation/Pages/UserViewModel.cs)은 생성 속성의 자동 검증, 비밀번호 확인 재검증, 제출 버튼의 상태 갱신을 보여 줍니다. 샘플의 Toolkit 패키지 참조는 `Samples/Directory.Build.props`에서 공통으로 관리합니다.
 
 | 제거한 API | 사용할 API |
 |---|---|

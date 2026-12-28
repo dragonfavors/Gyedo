@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\Avalonia.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <VersionPrefix>0.0.0</VersionPrefix>
+    <PackageId>Gyedo.Avalonia</PackageId>
+    <PackageTags>Avalonia;MVVM;ViewModel;Screen;Conductor</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/dragonfavors/Gyedo</RepositoryUrl>
+    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+    <Authors>Antony Male;dragonfavors</Authors>
+    <Copyright>Copyright © 2014 Antony Male; © 2026 dragonfavors</Copyright>
+    <Description>Gyedo의 Avalonia 데스크톱 화면 연결, 비동기 창 관리, Generic Host 통합 및 UI 디스패처</Description>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <EmbedAllSources>true</EmbedAllSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Gyedo.Core\Gyedo.Core.csproj" />
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
+    <None Include="..\..\README.md;..\..\LICENSE.txt" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

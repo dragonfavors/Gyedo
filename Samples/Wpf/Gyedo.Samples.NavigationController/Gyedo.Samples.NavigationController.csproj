@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Shared\NavigationController\**\*.cs" LinkBase="Shared" />
+    <ProjectReference Include="..\..\..\Source\Gyedo.Wpf\Gyedo.Wpf.csproj" />
+  </ItemGroup>
+</Project>
