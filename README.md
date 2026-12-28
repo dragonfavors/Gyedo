@@ -4,9 +4,45 @@
 
 계도(鷄刀)는 “닭 잡는 데 소 잡는 칼은 필요 없다”는 생각에서 만든 프로젝트 이름입니다. 원본 Stylet과 API·패키지 호환성을 제공하지 않습니다.
 
-프로젝트의 이전 이름은 `Stylet.MvvmToolkit`입니다. 공통 코어는 `Gyedo.Core`이고 데스크톱 앱은 `Gyedo.Wpf` 또는 `Gyedo.Avalonia`를 참조합니다. 호스트 API는 `ConfigureGyedo`·`StartGyedoAsync`·`ShutdownGyedoAsync`, 템플릿 명령은 WPF용 `dotnet new gyedo`와 Avalonia용 `dotnet new gyedo-avalonia`입니다. XAML 네임스페이스는 `https://github.com/dragonfavors/Gyedo`로 변경했으며 이전 이름의 호환 별칭은 제공하지 않습니다.
+## NuGet으로 시작하기 · 0.1.0-preview.2
 
-## 직접 실행해 보기
+[.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)와 NuGet.org를 사용합니다. [이번 프리릴리스](https://github.com/dragonfavors/Gyedo/releases/tag/v0.1.0-preview.2)는 버전을 명시해 설치하세요. Visual Studio의 NuGet 패키지 관리자에서는 **시험판 포함**을 선택합니다.
+
+**새 앱**을 만들려면 [Gyedo.Templates](https://www.nuget.org/packages/Gyedo.Templates/0.1.0-preview.2)를 한 번 설치한 뒤 원하는 플랫폼의 명령을 실행하세요.
+
+```shell
+dotnet new install Gyedo.Templates@0.1.0-preview.2
+```
+
+### WPF · Windows
+
+```shell
+dotnet new gyedo -n MyWpfApp
+dotnet run --project MyWpfApp
+```
+
+**기존 WPF 앱**은 `net10.0-windows`와 `UseWPF=true`를 사용하는 프로젝트 폴더에서 [Gyedo.Wpf](https://www.nuget.org/packages/Gyedo.Wpf/0.1.0-preview.2)를 추가합니다. `App.xaml`의 `StartupUri`를 제거하고 `g:ApplicationLoader`에 Bootstrapper를 연결하세요. [WPF 설정과 첫 화면 예제](https://github.com/dragonfavors/Gyedo/wiki/WPF-Quick-Start)
+
+```shell
+dotnet add package Gyedo.Wpf --version 0.1.0-preview.2
+```
+
+### Avalonia 데스크톱 · Windows, macOS, Linux
+
+```shell
+dotnet new gyedo-avalonia -n MyAvaloniaApp
+dotnet run --project MyAvaloniaApp
+```
+
+**기존 Avalonia 앱**은 `net10.0` 데스크톱 프로젝트 폴더에서 [Gyedo.Avalonia](https://www.nuget.org/packages/Gyedo.Avalonia/0.1.0-preview.2)를 추가합니다. `App.axaml.cs`의 `OnFrameworkInitializationCompleted`에서 Bootstrapper를 시작하세요. 템플릿은 `Avalonia.Desktop`과 `Avalonia.Themes.Fluent` 12.2.2를 사용합니다. [Avalonia 설정과 첫 화면 예제](https://github.com/dragonfavors/Gyedo/wiki/Avalonia-Quick-Start)
+
+```shell
+dotnet add package Gyedo.Avalonia --version 0.1.0-preview.2
+```
+
+두 템플릿 모두 **Hello Gyedo!** 창이 열리면 성공입니다. 첫 화면은 `Pages/ShellViewModel.cs`와 `Pages/ShellView.xaml` 또는 `Pages/ShellView.axaml`에서 수정하세요. [Gyedo.Core](https://www.nuget.org/packages/Gyedo.Core/0.1.0-preview.2)는 각 UI 패키지와 함께 설치됩니다.
+
+## 저장소 샘플 실행하기
 
 [Gyedo Playground](Samples/README.md)는 같은 ViewModel을 WPF와 Avalonia에서 실행하는 실습 앱입니다. 여행지를 바꾸거나 로딩을 취소하면서 오른쪽에서 실제 호출 기록을 확인하세요. **코드 보기**에서 현재 화면의 C#과 XAML 또는 AXAML을 볼 수 있습니다.
 
@@ -78,7 +114,7 @@ Stylet은 Antony Male이 만든 WPF용 ViewModel 중심 MVVM 프레임워크입�
 
 ## Avalonia 데스크톱 앱 시작
 
-아래 예시는 저장소의 소스를 참조합니다. .NET 10 Avalonia 데스크톱 프로젝트에 [Gyedo.Avalonia](Source/Gyedo.Avalonia/Gyedo.Avalonia.csproj)를 연결하고 앱에서 `Avalonia.Desktop`과 테마 패키지를 참조합니다. 예제는 Avalonia 12.2.2와 Fluent 테마를 사용합니다.
+`Gyedo.Avalonia`를 설치한 기존 데스크톱 앱에서는 `App.axaml.cs`의 초기화 메서드를 아래처럼 구성합니다. 기존에 `desktop.MainWindow = new MainWindow()`로 첫 창을 여는 코드는 제거합니다. [전체 예제](https://github.com/dragonfavors/Gyedo/wiki/Avalonia-Quick-Start)
 
 ```csharp
 using Avalonia;
@@ -290,12 +326,12 @@ WPF 연결 전의 `SynchronousDispatcher`는 현재 스레드에서 즉시 시�
 
 일반 WPF .NET 10 프로젝트를 만든 뒤 아래 순서로 연결합니다. 프로젝트 이름은 `MyApp`으로 가정합니다.
 
-### 1. 프로젝트 참조
+### 1. NuGet 패키지 설치
 
-앱 프로젝트 폴더에서 실행합니다. `<저장소 경로>`는 실제 복제한 위치로 바꿉니다.
+앱의 `.csproj`가 있는 폴더에서 실행합니다.
 
 ```powershell
-dotnet add reference "<저장소 경로>\Source\Gyedo.Wpf\Gyedo.Wpf.csproj"
+dotnet add package Gyedo.Wpf --version 0.1.0-preview.2
 ```
 
 ### 2. 첫 화면 준비
@@ -424,6 +460,8 @@ dotnet test Source/Tests/Gyedo.Wpf.Tests/Gyedo.Wpf.Tests.csproj --filter "TestCa
 UI 이벤트·Task 완료를 기다리며, 종료 시 창과 전역 Dispatcher 설정을 정리합니다. 개별 Dispatcher·코어 테스트와 함께 전체 검증하려면 `dotnet test Gyedo.sln`을 실행합니다.
 
 ## 기존 코드 사용 시 차이
+
+프로젝트의 이전 이름은 `Stylet.MvvmToolkit`입니다. 호스트 API는 `ConfigureGyedo`·`StartGyedoAsync`·`ShutdownGyedoAsync`, XAML 네임스페이스는 `https://github.com/dragonfavors/Gyedo`를 사용합니다. [이전 안내](https://github.com/dragonfavors/Gyedo/wiki/Migration)에서 변경된 이름을 확인하세요.
 
 모든 프로젝트는 .NET 10을 대상으로 합니다. 공통 코어와 공통 테스트는 .NET 10 SDK만으로 빌드·실행할 수 있으며, WPF 프로젝트·샘플·템플릿은 Windows가 필요합니다. 이전 대상 프레임워크는 지원하지 않습니다.
 
