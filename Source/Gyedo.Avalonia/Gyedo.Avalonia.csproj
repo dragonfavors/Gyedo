@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\Avalonia.props" />
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <VersionPrefix>0.0.0</VersionPrefix>
     <PackageId>Gyedo.Avalonia</PackageId>
@@ -20,7 +20,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Gyedo.Core\Gyedo.Core.csproj" />
     <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
     <None Include="..\..\README.md;..\..\LICENSE.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
 </Project>

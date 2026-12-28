@@ -4,7 +4,7 @@
 
 ## 실행
 
-.NET 10 SDK로 저장소 루트에서 실행합니다. 두 앱 모두 오른쪽의 실시간 기록과 코드 보기로 동작을 추적할 수 있습니다.
+.NET 11 SDK로 저장소 루트에서 실행합니다. 두 앱 모두 오른쪽의 실시간 기록과 코드 보기로 동작을 추적할 수 있습니다.
 
 ```powershell
 dotnet run --project Samples/Avalonia/Gyedo.Samples.Avalonia.Playground

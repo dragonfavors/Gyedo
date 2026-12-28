@@ -180,6 +180,28 @@ public class WpfUiFlowTests
     });
 
     [Test]
+    public Task BatchShutdownChecksGuardsThenClosesOwnedWindowsFirst() => this.RunFlowAsync(async () =>
+    {
+        var owner = this.Track(new FlowWindowViewModel { Guard = () => Task.FromResult(false) });
+        var child = this.Track(new FlowWindowViewModel());
+        await Wait(this.windows.ShowWindowAsync(owner));
+        await Wait(this.windows.ShowWindowAsync(child, owner));
+        var ownerView = (Window)this.views.GetView(owner);
+        var childView = (Window)this.views.GetView(child);
+        Assert.That(childView.Owner, Is.SameAs(ownerView));
+        Assert.That(await this.windows.CloseAllAsync().WaitAsync(Limit), Is.False);
+        Assert.That(childView.IsVisible && ownerView.IsVisible, Is.True);
+        var order = new List<string>();
+        childView.Closed += (_, _) => order.Add("child");
+        ownerView.Closed += (_, _) => order.Add("owner");
+        owner.Guard = () => Task.FromResult(true);
+        Assert.That(await this.windows.CloseAllAsync().WaitAsync(Limit), Is.True);
+        Assert.That(order, Is.EqualTo(new[] { "child", "owner" }));
+        Assert.That(child.CloseCount, Is.EqualTo(1));
+        Assert.That(owner.CloseCount, Is.EqualTo(1));
+    });
+
+    [Test]
     public Task NativeWindowCloseCanBeRejectedThenRetried() => this.RunFlowAsync(async () =>
     {
         var decision = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -331,6 +353,31 @@ public class WpfUiFlowTests
         Assert.That(model.Parent, Is.Null);
         Assert.That(this.views.GetView(model), Is.Null);
         Assert.That(this.closed[view].Task.IsCompleted, Is.True);
+    });
+
+    [Test]
+    public Task FailedCleanupDuringCancelledActivationReleasesTheUnshownWindow() => this.RunFlowAsync(async () =>
+    {
+        var cleanup = this.NewGate();
+        var model = this.Track(new FlowWindowViewModel
+        {
+            Activation = token => Task.Delay(Timeout.Infinite, token),
+            Closing = () => cleanup.Task,
+        });
+        Task opening = this.windows.ShowWindowAsync(model);
+        await Wait(model.ActivationEntered.Task);
+        var window = (Window)this.views.GetView(model);
+        Task<bool> closing = model.RequestCloseAsync();
+        await Wait(model.ClosingEntered.Task);
+        var error = new InvalidOperationException("화면 정리 실패");
+        cleanup.SetException(error);
+        try { await Wait(Task.WhenAll(opening, closing)); }
+        catch (InvalidOperationException actual) { Assert.That(actual, Is.SameAs(error)); }
+        Assert.That(closing.IsFaulted, Is.True);
+        Assert.That(model.Parent, Is.Null);
+        Assert.That(this.views.GetView(model), Is.Null);
+        Assert.That(this.closed[window].Task.IsCompleted, Is.True);
+        Assert.That(await this.windows.CloseAllAsync().WaitAsync(Limit), Is.True);
     });
 
     [Test]

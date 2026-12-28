@@ -3,7 +3,7 @@
   "author": "Antony Male;dragonfavors",
   "classifications": ["Common", "WPF", "MVVM", "Gyedo"],
   "name": "Gyedo Application",
-  "description": ".NET 10용 Gyedo WPF 애플리케이션 프로젝트",
+  "description": ".NET 11용 Gyedo WPF 애플리케이션 프로젝트",
   "identity": "Gyedo.Templates",
   "shortName": "gyedo",
   "tags": {

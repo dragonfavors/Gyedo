@@ -66,6 +66,33 @@ public class AdapterTests
     }
 
     [AvaloniaTest]
+    public async Task MinimizingAndRestoringReusesTheActiveScreenAndWindow()
+    {
+        var views = CreateViews();
+        var manager = new WindowManager(views);
+        var model = new EditorViewModel();
+        await manager.ShowWindowAsync(model);
+        var window = (Window)views.GetView(model);
+        var deactivated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var restored = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        model.Deactivated += (_, _) => deactivated.TrySetResult();
+        model.Activated += (_, _) => restored.TrySetResult();
+        try
+        {
+            window.WindowState = WindowState.Minimized;
+            await deactivated.Task.WaitAsync(Timeout);
+            Assert.That(model.IsActive, Is.False);
+            window.WindowState = WindowState.Normal;
+            await restored.Task.WaitAsync(Timeout);
+            Assert.That(model.IsActive, Is.True);
+            Assert.That(views.GetView(model), Is.SameAs(window));
+            Assert.That(model.CloseCount, Is.Zero);
+        }
+        finally { await manager.CloseAllAsync(); }
+        Assert.That(model.CloseCount, Is.EqualTo(1));
+    }
+
+    [AvaloniaTest]
     public async Task NativeCloseCanBeRejectedAndThenWaitsForCleanup()
     {
         var views = CreateViews();
@@ -116,6 +143,48 @@ public class AdapterTests
     }
 
     [AvaloniaTest]
+    public async Task FailedCleanupDuringCancelledActivationReleasesTheUnshownWindow()
+    {
+        var views = CreateViews();
+        var manager = new WindowManager(views);
+        var model = new EditorViewModel { DelayClose = true, DelayActivation = true };
+        Task opening = manager.ShowWindowAsync(model);
+        await model.ActivationEntered.Task.WaitAsync(Timeout);
+        var window = (Window)views.GetView(model);
+        int closed = 0;
+        window.Closed += (_, _) => closed++;
+        Task<bool> closing = model.RequestCloseAsync();
+        await model.CleanupEntered.Task.WaitAsync(Timeout);
+        var error = new InvalidOperationException("화면 정리 실패");
+        model.Release.SetException(error);
+        try { await Task.WhenAll(opening, closing).WaitAsync(Timeout); }
+        catch (InvalidOperationException actual) { Assert.That(actual, Is.SameAs(error)); }
+        Assert.That(closing.IsFaulted, Is.True);
+        Assert.That(model.Parent, Is.Null);
+        Assert.That(views.GetView(model), Is.Null);
+        Assert.That(closed, Is.EqualTo(1));
+        Assert.That(await manager.CloseAllAsync(), Is.True);
+        model.DelayClose = false;
+        await model.CloseAsync();
+    }
+
+    [AvaloniaTest]
+    public async Task MissingOwnerFailsBeforeCreatingOrActivatingTheWindow()
+    {
+        var views = CreateViews();
+        var manager = new WindowManager(views);
+        var screen = new EditorViewModel();
+        var missingOwner = new EditorViewModel();
+        Assert.ThrowsAsync<InvalidOperationException>(() => manager.ShowDialogAsync(screen));
+        Assert.ThrowsAsync<InvalidOperationException>(() => manager.ShowWindowAsync(screen, missingOwner));
+        Assert.That(screen.ActivationEntered.Task.IsCompleted, Is.False);
+        Assert.That(screen.CloseCount, Is.Zero);
+        Assert.That(screen.Parent, Is.Null);
+        Assert.That(views.GetView(screen), Is.Null);
+        Assert.That(await manager.CloseAllAsync(), Is.True);
+    }
+
+    [AvaloniaTest]
     public async Task ModalResultIsReturnedAfterOwnerAndChildAreConnected()
     {
         var views = CreateViews();
@@ -139,16 +208,21 @@ public class AdapterTests
     [AvaloniaTest]
     public async Task CloseAllChecksEveryGuardBeforeClosingAnyWindow()
     {
-        var manager = new WindowManager(CreateViews());
+        var views = CreateViews();
+        var manager = new WindowManager(views);
         var first = new EditorViewModel { AllowClose = false };
         var second = new EditorViewModel();
         await manager.ShowWindowAsync(first);
-        await manager.ShowWindowAsync(second);
+        await manager.ShowWindowAsync(second, first);
+        var order = new List<string>();
+        ((Window)views.GetView(first)).Closed += (_, _) => order.Add("owner");
+        ((Window)views.GetView(second)).Closed += (_, _) => order.Add("child");
         Assert.That(await manager.CloseAllAsync(), Is.False);
         Assert.That(second.IsActive, Is.True);
         first.AllowClose = true;
         Assert.That(await manager.CloseAllAsync(), Is.True);
         Assert.That(first.CloseCount + second.CloseCount, Is.EqualTo(2));
+        Assert.That(order, Is.EqualTo(new[] { "child", "owner" }));
     }
 
     [AvaloniaTest]

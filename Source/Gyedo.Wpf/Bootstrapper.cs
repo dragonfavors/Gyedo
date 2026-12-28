@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using System.Threading.Tasks;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Gyedo;
 
@@ -34,7 +33,6 @@ public abstract class Bootstrapper<TRootViewModel> : HostBootstrapperBase where 
     protected override void DefaultConfigureServices(IServiceCollection services)
     {
         base.DefaultConfigureServices(services);
-        if (!typeof(TRootViewModel).IsAbstract && !typeof(TRootViewModel).IsInterface)
-            services.TryAddSingleton<TRootViewModel>();
+        AddRoot<TRootViewModel>(services);
     }
 }

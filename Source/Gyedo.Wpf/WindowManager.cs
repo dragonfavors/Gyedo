@@ -1,10 +1,8 @@
 using Gyedo.Logging;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Windows;
 using System.Threading.Tasks;
-using System.Linq;
 using System.Windows.Data;
 
 namespace Gyedo;
@@ -12,10 +10,8 @@ namespace Gyedo;
 /// <summary>
 /// Manager capable of taking a ViewModel instance, instantiating its View and showing it as a dialog or window
 /// </summary>
-public interface IWindowManager
+public interface IWindowManager : IWindowLifetime
 {
-    /// <summary>전체 창의 종료 허용 여부를 확인한 뒤 종료 완료를 기다립니다.</summary>
-    Task<bool> CloseAllAsync();
     /// <summary>
     /// Given a ViewModel, show its corresponding View as a window
     /// </summary>
@@ -82,10 +78,9 @@ public interface IWindowManagerConfig
 /// <summary>
 /// Default implementation of IWindowManager, is capable of showing a ViewModel's View as a dialog or a window
 /// </summary>
-public class WindowManager : IWindowManager
+public class WindowManager : WindowManagerBase<Window>, IWindowManager
 {
     private static readonly ILogger logger = LogManager.GetLogger(typeof(WindowManager));
-    private readonly List<WindowConductor> conductors = new();
     private readonly IViewManager viewManager;
     private readonly Func<IMessageBoxViewModel> messageBoxViewModelFactory;
     private readonly Func<Window> getActiveWindow;
@@ -103,46 +98,18 @@ public class WindowManager : IWindowManager
         this.getActiveWindow = config.GetActiveWindow;
     }
 
-    /// <summary>
-    /// Given a ViewModel, show its corresponding View as a window
-    /// </summary>
-    /// <param name="viewModel">ViewModel to show the View for</param>
-    public async Task ShowWindowAsync(object viewModel)
-    {
-        await this.ShowWindowAsync(viewModel, null);
-    }
+    /// <inheritdoc/>
+    public Task ShowWindowAsync(object viewModel) => base.ShowWindowAsync(viewModel);
 
-    /// <summary>
-    /// Given a ViewModel, show its corresponding View as a window, and set its owner
-    /// </summary>
-    /// <param name="viewModel">ViewModel to show the View for</param>
-    /// <param name="ownerViewModel">The ViewModel for the View which should own this window</param>
-    public async Task ShowWindowAsync(object viewModel, object ownerViewModel)
-    {
-        (await this.CreateWindowAsync(viewModel, false, ownerViewModel)).Show();
-    }
+    /// <inheritdoc/>
+    public Task<bool?> ShowDialogAsync(object viewModel) => base.ShowDialogAsync(viewModel);
 
-    /// <summary>
-    /// Given a ViewModel, show its corresponding View as a Dialog
-    /// </summary>
-    /// <param name="viewModel">ViewModel to show the View for</param>
-    /// <returns>DialogResult of the View</returns>
-    public async Task<bool?> ShowDialogAsync(object viewModel)
-    {
-        return await this.ShowDialogAsync(viewModel, null);
-    }
+    /// <inheritdoc/>
+    protected override void ShowWindow(Window window, Window owner) => window.Show();
 
-    /// <summary>
-    /// Given a ViewModel, show its corresponding View as a Dialog, and set its owner
-    /// </summary>
-    /// <param name="viewModel">ViewModel to show the View for</param>
-    /// <param name="ownerViewModel">The ViewModel for the View which should own this dialog</param>
-    /// <returns>DialogResult of the View</returns>
-    public async Task<bool?> ShowDialogAsync(object viewModel, object ownerViewModel)
-    {
-        Window window = await this.CreateWindowAsync(viewModel, true, ownerViewModel);
-        return await window.Dispatcher.InvokeAsync(window.ShowDialog);
-    }
+    /// <inheritdoc/>
+    protected override async Task<bool?> ShowModalAsync(Window window, Window owner) =>
+        await window.Dispatcher.InvokeAsync(window.ShowDialog);
 
     /// <summary>
     /// Display a MessageBox
@@ -172,14 +139,8 @@ public class WindowManager : IWindowManager
         return vm.ClickedButton;
     }
 
-    /// <summary>
-    /// Given a ViewModel, create its View, ensure that it's a Window, and set it up
-    /// </summary>
-    /// <param name="viewModel">ViewModel to create the window for</param>
-    /// <param name="isDialog">True if the window will be used as a dialog</param>
-    /// <param name="ownerViewModel">Optionally the ViewModel which owns the view which should own this window</param>
-    /// <returns>Window which was created and set up</returns>
-    protected virtual async Task<Window> CreateWindowAsync(object viewModel, bool isDialog, object ownerViewModel)
+    /// <inheritdoc/>
+    protected override WindowSession CreateSession(object viewModel, bool isDialog, object ownerViewModel)
     {
         UIElement view = this.viewManager.CreateAndBindViewForModelIfNecessary(viewModel);
         if (view is not Window window)
@@ -238,30 +199,7 @@ public class WindowManager : IWindowManager
             window.WindowStartupLocation = window.Owner == null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner;
         }
 
-        // This gets itself retained by the window, by registering events
-#pragma warning disable CA1806 // Do not ignore method results
-        var conductor = new WindowConductor(this, window, viewModel, isDialog);
-        this.conductors.Add(conductor);
-        try { await ScreenExtensions.TryActivateAsync(viewModel); }
-        catch
-        {
-            await conductor.AbortAsync();
-            throw;
-        }
-#pragma warning restore CA1806 // Do not ignore method results
-
-        return window;
-    }
-
-    /// <summary>모든 창의 종료 조건을 먼저 확인한 뒤 종료 완료를 기다립니다.</summary>
-    public async Task<bool> CloseAllAsync()
-    {
-        WindowConductor[] snapshot = this.conductors.ToArray();
-        foreach (WindowConductor conductor in snapshot)
-            if (!await conductor.CanCloseAsync()) return false;
-        foreach (WindowConductor conductor in snapshot)
-            if (!await conductor.CloseAsync(null, checkGuard: false)) return false;
-        return true;
+        return new WpfSession(window, viewModel, isDialog);
     }
 
     private Window InferOwnerOf(Window window)
@@ -270,117 +208,30 @@ public class WindowManager : IWindowManager
         return ReferenceEquals(active, window) ? null : active;
     }
 
-    private sealed class WindowConductor : IChildDelegate
+    private sealed class WpfSession(Window window, object model, bool isDialog)
+        : WindowSession(window, model, new ApplicationDispatcher(window.Dispatcher))
     {
-        private readonly WindowManager manager;
-        private readonly Window window;
-        private readonly object viewModel;
-        private readonly bool isDialog;
-        private Task<bool> closeTask;
-        private bool allowClose;
-        private bool closed;
-        private bool lifecycleClosed;
-
-        public WindowConductor(WindowManager manager, Window window, object viewModel, bool isDialog)
+        protected override void Subscribe()
         {
-            this.manager = manager;
-            this.window = window;
-            this.viewModel = viewModel;
-            this.isDialog = isDialog;
-            if (viewModel is IChild child) child.Parent = this;
-            window.StateChanged += this.WindowStateChanged;
-            window.Closing += this.WindowClosing;
-            window.Closed += this.WindowClosed;
+            this.Window.StateChanged += this.OnStateChanged;
+            this.Window.Closing += this.OnClosing;
+            this.Window.Closed += this.OnClosed;
         }
 
-        public Task<bool> CanCloseAsync() => this.viewModel is IGuardClose guard
-            ? guard.CanCloseAsync() : Task.FromResult(true);
-
-        private async void WindowStateChanged(object sender, EventArgs e)
+        protected override void Unsubscribe()
         {
-            try
-            {
-                if (this.window.WindowState == WindowState.Minimized)
-                    await ScreenExtensions.TryDeactivateAsync(this.viewModel);
-                else if (!this.closed && !this.allowClose)
-                    await ScreenExtensions.TryActivateAsync(this.viewModel);
-            }
-            catch (OperationCanceledException) { }
-            catch (Exception exception) { logger.Error(exception, "Window state transition failed"); }
+            this.Window.StateChanged -= this.OnStateChanged;
+            this.Window.Closing -= this.OnClosing;
+            this.Window.Closed -= this.OnClosed;
         }
 
-        private async void WindowClosing(object sender, CancelEventArgs e)
-        {
-            if (this.allowClose || e.Cancel) return;
-            e.Cancel = true;
-            try { await this.CloseAsync(null); }
-            catch (Exception exception) { logger.Error(exception, "Window close failed"); }
-        }
+        private void OnStateChanged(object sender, EventArgs e) =>
+            this.OnMinimizedChanged(this.Window.WindowState == WindowState.Minimized);
 
-        private async void WindowClosed(object sender, EventArgs e)
+        protected override void CloseWindow(bool? result)
         {
-            this.closed = true;
-            this.Detach();
-            // Application.Shutdown 등 Closing을 기다리지 않는 강제 종료 경로도 관찰합니다.
-            try
-            {
-                if (!this.lifecycleClosed) await ScreenExtensions.TryCloseAsync(this.viewModel);
-            }
-            catch (Exception exception) { logger.Error(exception, "Forced window close failed"); }
-            finally
-            {
-                if (this.viewModel is IChild child && ReferenceEquals(child.Parent, this)) child.Parent = null;
-            }
-        }
-
-        public Task<bool> CloseItemAsync(object item, bool? dialogResult = null) =>
-            ReferenceEquals(item, this.viewModel) ? this.CloseAsync(dialogResult) : Task.FromResult(false);
-
-        public Task<bool> CloseAsync(bool? dialogResult, bool checkGuard = true)
-        {
-            if (this.closed) return Task.FromResult(true);
-            if (this.closeTask != null && !this.closeTask.IsCompleted) return this.closeTask;
-            return this.closeTask = this.CloseCoreAsync(dialogResult, checkGuard);
-        }
-
-        private async Task<bool> CloseCoreAsync(bool? dialogResult, bool checkGuard)
-        {
-            if (checkGuard && !await this.CanCloseAsync()) return false;
-            await ScreenExtensions.TryCloseAsync(this.viewModel);
-            this.lifecycleClosed = true;
-            // Closing 이벤트 안에서 다시 Close하지 않도록 다음 Dispatcher 차례로 넘깁니다.
-            await this.window.Dispatcher.InvokeAsync(() =>
-            {
-                if (this.closed) return;
-                this.allowClose = true;
-                try
-                {
-                    if (this.isDialog && dialogResult.HasValue) this.window.DialogResult = dialogResult;
-                    else this.window.Close();
-                }
-                finally { this.allowClose = false; }
-            });
-            return this.closed;
-        }
-
-        public async Task AbortAsync()
-        {
-            this.Detach();
-            try { await ScreenExtensions.TryCloseAsync(this.viewModel); }
-            finally
-            {
-                if (this.viewModel is IChild child && ReferenceEquals(child.Parent, this)) child.Parent = null;
-                this.window.Close();
-                this.closed = true;
-            }
-        }
-
-        private void Detach()
-        {
-            this.window.StateChanged -= this.WindowStateChanged;
-            this.window.Closing -= this.WindowClosing;
-            this.window.Closed -= this.WindowClosed;
-            this.manager.conductors.Remove(this);
+            if (isDialog && result.HasValue) this.Window.DialogResult = result;
+            else this.Window.Close();
         }
     }
 }

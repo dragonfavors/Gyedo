@@ -4,6 +4,8 @@
 
 계도(鷄刀)는 “닭 잡는 데 소 잡는 칼은 필요 없다”는 생각에서 만든 프로젝트 이름입니다. 원본 Stylet과 API·패키지 호환성을 제공하지 않습니다.
 
+**현재 소스는 .NET 11을 사용합니다.** NuGet에 배포된 `0.1.0-preview.2`는 .NET 10용입니다. 저장소를 직접 빌드하려면 [저장소 샘플 실행하기](#저장소-샘플-실행하기)를 참고하세요.
+
 ## NuGet으로 시작하기 · 0.1.0-preview.2
 
 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)와 NuGet.org를 사용합니다. [이번 프리릴리스](https://github.com/dragonfavors/Gyedo/releases/tag/v0.1.0-preview.2)는 버전을 명시해 설치하세요. Visual Studio의 NuGet 패키지 관리자에서는 **시험판 포함**을 선택합니다.
@@ -46,7 +48,7 @@ dotnet add package Gyedo.Avalonia --version 0.1.0-preview.2
 
 [Gyedo Playground](Samples/README.md)는 같은 ViewModel을 WPF와 Avalonia에서 실행하는 실습 앱입니다. 여행지를 바꾸거나 로딩을 취소하면서 오른쪽에서 실제 호출 기록을 확인하세요. **코드 보기**에서 현재 화면의 C#과 XAML 또는 AXAML을 볼 수 있습니다.
 
-.NET 10 SDK를 설치하고 저장소 루트에서 원하는 앱을 실행합니다.
+[.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)를 설치하고 저장소 루트에서 원하는 앱을 실행합니다.
 
 ```powershell
 # Avalonia 데스크톱
@@ -60,7 +62,7 @@ dotnet run --project Samples/Wpf/Gyedo.Samples.Playground
 
 ## 사용 문서
 
-[한국어 사용 가이드와 전체 목차](https://github.com/dragonfavors/Gyedo/wiki)에서 현재 구현에 맞는 설명과 예제를 확인할 수 있습니다.
+[한국어 사용 가이드와 전체 목차](https://github.com/dragonfavors/Gyedo/wiki)에서 배포 버전의 설명과 예제를 확인할 수 있습니다.
 
 - [빠른 시작](https://github.com/dragonfavors/Gyedo/wiki/Quick-Start) · [커스텀 Main](https://github.com/dragonfavors/Gyedo/wiki/Custom-Main) · [호스트와 DI](https://github.com/dragonfavors/Gyedo/wiki/Hosting-and-DI)
 - [화면 생명주기](https://github.com/dragonfavors/Gyedo/wiki/Screens) · [화면 전환과 탭](https://github.com/dragonfavors/Gyedo/wiki/Conductors) · [View 연결](https://github.com/dragonfavors/Gyedo/wiki/ViewManager)
@@ -101,9 +103,9 @@ Stylet은 Antony Male이 만든 WPF용 ViewModel 중심 MVVM 프레임워크입�
 
 | 프로젝트 | 대상 | 역할 |
 |---|---|---|
-| [Gyedo.Core](Source/Gyedo.Core/Gyedo.Core.csproj) | `net10.0` | Screen·Conductor, 검증, 메시징, View 이름 규칙, IWindowService·IDispatcher 계약 |
-| [Gyedo.Wpf](Source/Gyedo.Wpf/Gyedo.Wpf.csproj) | `net10.0-windows` | WPF View·창·Dispatcher와 Generic Host 연결 |
-| [Gyedo.Avalonia](Source/Gyedo.Avalonia/Gyedo.Avalonia.csproj) | `net10.0` | Avalonia 12 데스크톱 View·창·Dispatcher와 Generic Host 연결 |
+| [Gyedo.Core](Source/Gyedo.Core/Gyedo.Core.csproj) | `net11.0` | Generic Host 구성과 수명 관리, 창의 활성화와 종료, Screen·Conductor, 검증, 메시징, View 탐색 규칙 |
+| [Gyedo.Wpf](Source/Gyedo.Wpf/Gyedo.Wpf.csproj) | `net11.0-windows` | WPF Application과 Dispatcher 연결, XAML View, 창과 대화상자 표시 |
+| [Gyedo.Avalonia](Source/Gyedo.Avalonia/Gyedo.Avalonia.csproj) | `net11.0` | Avalonia 12 데스크톱 수명과 Dispatcher 연결, AXAML View, 창과 대화상자 표시 |
 | [Gyedo.Templates](Source/Gyedo.Templates) | .NET CLI | `gyedo`와 `gyedo-avalonia` 프로젝트 템플릿 |
 | [라이브러리 테스트](Source/Tests) | 코어·WPF·Avalonia | 공통 로직, WPF 창, Avalonia Headless UI 검증 |
 | [샘플](Samples) | WPF·Avalonia | `Shared`의 공통 코드와 `Wpf`·`Avalonia`의 플랫폼별 View, 샘플 전용 테스트 |
@@ -148,7 +150,7 @@ public override void OnFrameworkInitializationCompleted()
 
 | 항목 | 원본 Stylet | 이 저장소 |
 |---|---|---|
-| 대상 프레임워크 | .NET Framework 및 여러 .NET 버전 | 공통 코어와 Avalonia `net10.0`, WPF 구현 `net10.0-windows` |
+| 대상 프레임워크 | .NET Framework 및 여러 .NET 버전 | 공통 코어와 Avalonia `net11.0`, WPF 구현 `net11.0-windows` |
 | UI 의존성 | 화면 모델에 WPF View 타입 포함 | 공통 코어와 WPF·Avalonia 구현 분리 |
 | 화면 수명주기와 탐색 | `Screen`, `Conductor` 사용 | 초기화·활성화·비활성화·종료와 자식 정리를 비동기로 통일 |
 | View 탐색·생성·연결 | `ViewManager`, `View.Model` 사용 | 유지 |
@@ -158,7 +160,7 @@ public override void OnFrameworkInitializationCompleted()
 | DI | 자체 StyletIoC 제공 | StyletIoC 제거, Generic Host의 Microsoft DI 사용 |
 | 앱 시작·종료 | Bootstrapper 중심의 동기 처리 | Hosted Service 시작·종료와 호스트 폐기를 비동기로 대기 |
 | 이전 버전 호환 API | 폐기 예정 별칭과 동기 종료 확인 API 포함 | 제거하고 현행 API로 통일 |
-| 구형 설치·배포 파일 | .NET Framework용 `Stylet.Start` 설치 스크립트 등 포함 | 제거하고 .NET 10 라이브러리·템플릿 패키지 유지 |
+| 구형 설치·배포 파일 | .NET Framework용 `Stylet.Start` 설치 스크립트 등 포함 | 제거하고 .NET 11 라이브러리·템플릿 패키지 유지 |
 | 명령 연결 | `{s:Action Save}`로 메서드 호출 가능 | Toolkit 명령 또는 `ICommand` 속성에 일반 바인딩 사용 |
 | 명령 실행 조건 | Action에서 `CanSave` 같은 이름 규칙 해석 | 명령의 `CanExecute`와 `CanExecuteChanged`로 명시 |
 | 이벤트 연결 | Action으로 이벤트를 메서드에 연결 가능 | View 이벤트 처리기 등으로 명시 |
@@ -324,7 +326,7 @@ WPF 연결 전의 `SynchronousDispatcher`는 현재 스레드에서 즉시 시�
 
 ## 템플릿 없이 WPF 앱 설정
 
-일반 WPF .NET 10 프로젝트를 만든 뒤 아래 순서로 연결합니다. 프로젝트 이름은 `MyApp`으로 가정합니다.
+배포된 `0.1.0-preview.2`를 .NET 10 WPF 프로젝트에 연결하는 예제입니다. 프로젝트 이름은 `MyApp`으로 가정합니다.
 
 ### 1. NuGet 패키지 설치
 
@@ -463,7 +465,7 @@ UI 이벤트·Task 완료를 기다리며, 종료 시 창과 전역 Dispatcher �
 
 프로젝트의 이전 이름은 `Stylet.MvvmToolkit`입니다. 호스트 API는 `ConfigureGyedo`·`StartGyedoAsync`·`ShutdownGyedoAsync`, XAML 네임스페이스는 `https://github.com/dragonfavors/Gyedo`를 사용합니다. [이전 안내](https://github.com/dragonfavors/Gyedo/wiki/Migration)에서 변경된 이름을 확인하세요.
 
-모든 프로젝트는 .NET 10을 대상으로 합니다. 공통 코어와 공통 테스트는 .NET 10 SDK만으로 빌드·실행할 수 있으며, WPF 프로젝트·샘플·템플릿은 Windows가 필요합니다. 이전 대상 프레임워크는 지원하지 않습니다.
+현재 소스로 이전할 때는 SDK를 .NET 11로 올리고 앱의 `TargetFramework`를 WPF는 `net11.0-windows`, Avalonia는 `net11.0`으로 변경하세요. WPF 실행과 전체 솔루션 테스트에는 Windows가 필요합니다.
 
 공통 기능만 사용하는 프로젝트는 `Gyedo.Core`를 참조합니다. 애플리케이션은 UI에 맞게 `Gyedo.Wpf` 또는 `Gyedo.Avalonia`를 참조하면 코어가 함께 포함됩니다. 기존 소비 프로젝트는 패키지·네임스페이스·XAML 주소를 변경하고 다시 빌드해야 합니다.
 
@@ -478,7 +480,11 @@ UI 이벤트·Task 완료를 기다리며, 종료 시 창과 전역 Dispatcher �
 
 ### Generic Host와 DI
 
-기본 `Bootstrapper<T>`는 `HostBootstrapperBase`를 통해 Generic Host를 사용합니다. `IConfiguration`, `ILogger<T>`, `IOptions<T>`, `IHostedService`를 생성자로 주입할 수 있습니다. Host 패키지는 WPF와 Avalonia 구현에서 참조하며, 공통 코어는 호스트에 의존하지 않습니다.
+`Gyedo.Core`가 `Microsoft.Extensions.Hosting`을 직접 참조합니다. WPF는 `Gyedo.Bootstrapper<T>`, Avalonia는 `Gyedo.Avalonia.Bootstrapper<T>`를 상속합니다. 두 플랫폼에서 `ConfigureHost`와 `ConfigureServices`를 같은 방식으로 재정의하고 `IConfiguration`, `ILogger<T>`, `IOptions<T>`를 생성자로 주입할 수 있습니다.
+
+- [DesktopBootstrapper](Source/Gyedo.Core/Hosting/DesktopBootstrapper.cs)는 앱 설정과 서비스 등록을 먼저 실행하고, 등록되지 않은 기본 서비스와 루트 ViewModel을 추가합니다.
+- [DesktopHost](Source/Gyedo.Core/Hosting/DesktopHost.cs)는 `IHostedService`가 시작되면 첫 화면을 열고, 정상 종료 시 창 정리와 서비스 중지, 호스트 폐기를 순서대로 기다립니다.
+- [WindowManagerBase](Source/Gyedo.Core/Windows/WindowManagerBase.cs)는 화면을 활성화한 뒤 창을 표시합니다. `CloseAllAsync()`는 열린 창의 종료 허용 여부를 먼저 확인합니다. 하나라도 거절하면 앱을 유지하고, 모두 허용하면 나중에 연 창부터 닫습니다.
 
 ```csharp
 public class Bootstrapper : Gyedo.Bootstrapper<ShellViewModel>
@@ -497,11 +503,11 @@ public class Bootstrapper : Gyedo.Bootstrapper<ShellViewModel>
 
 위 예시는 `Microsoft.Extensions.Hosting`과 `Microsoft.Extensions.DependencyInjection` 네임스페이스를 사용합니다. 설정 파일의 기본 경로는 실행 파일 디렉터리입니다. `appsettings.json`을 사용할 때는 출력 디렉터리로 복사하도록 설정합니다.
 
-- 기존 `App.xaml`의 `ApplicationLoader`를 그대로 사용합니다.
+- WPF는 `App.xaml`의 `ApplicationLoader`에서, Avalonia는 `OnFrameworkInitializationCompleted`에서 Bootstrapper를 연결합니다.
 - Hosted Service의 `StartAsync`가 끝난 뒤 루트 화면을 표시합니다.
 - 마지막 창 또는 주 창을 닫으면 원래 `ShutdownMode`에 따라 Host의 `StopAsync`와 비동기 폐기가 끝난 뒤 앱을 종료합니다. 내부적으로는 대기 중 조기 종료를 막기 위해 `OnExplicitShutdown`을 사용합니다.
-- `OnExplicitShutdown`을 선택한 앱은 `ShutdownAsync()` 또는 주입받은 `IHostApplicationLifetime.StopApplication()`으로 종료합니다. 직접 `Application.Shutdown()`을 호출하면 정상적인 비동기 종료 대기를 우회합니다.
-- WPF 없이 직접 초기화할 때는 `StartAsync()`와 `StopAsync()` 또는 `DisposeAsync()`를 사용합니다. 동기 `Dispose()`는 강제 종료 시 자원 해제용입니다.
+- 명시적으로 종료할 때는 WPF의 `bootstrapper.ShutdownAsync()` 또는 Avalonia의 `app.ShutdownGyedoAsync()`를 호출합니다. 두 플랫폼 모두 서비스에서 `IHostApplicationLifetime.StopApplication()`으로 종료를 요청할 수 있습니다.
+- WPF Bootstrapper를 Application 없이 초기화할 때는 `StartAsync(args)`와 `StopAsync()` 또는 `DisposeAsync()`를 사용합니다. 동기 `Dispose()`는 강제 종료 시 자원 해제용입니다.
 
 서비스는 명시적으로 등록합니다. 미등록 구체 타입을 `GetInstance`로 요청하면 `ActivatorUtilities`로 생성하지만, 생성자에 필요한 서비스는 등록되어 있어야 합니다. 자동 어셈블리 등록과 동적 추상 팩터리는 기본 경로에서 사용하지 않습니다. 기본 서비스는 `ConfigureServices`에서 같은 서비스 타입을 등록해 교체할 수 있습니다.
 

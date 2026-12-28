@@ -1,6 +1,6 @@
 # Gyedo Playground
 
-여행 기록을 소재로 Gyedo와 CommunityToolkit.Mvvm의 동작을 살펴보는 WPF 앱입니다. Windows에 .NET 10 SDK를 설치한 뒤 저장소 루트에서 실행하세요.
+여행 기록을 소재로 Gyedo와 CommunityToolkit.Mvvm의 동작을 살펴보는 WPF 앱입니다. Windows에 .NET 11 SDK를 설치한 뒤 저장소 루트에서 실행하세요.
 
 ```powershell
 dotnet run --project Samples/Wpf/Gyedo.Samples.Playground

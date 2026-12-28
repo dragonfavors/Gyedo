@@ -1,9 +1,8 @@
-using CommunityToolkit.Mvvm.Messaging;
+using Gyedo.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -42,16 +41,8 @@ public static class GyedoHostingExtensions
             throw new InvalidOperationException("ConfigureGyedo은 호스트당 한 번만 호출할 수 있습니다.");
 
         services.AddSingleton(new ApplicationRegistration(application));
-        AddDefaultServices(services, application as IWindowManagerConfig ?? new ApplicationWindowManagerConfig(application), sp =>
-        {
-            var config = new ViewManagerConfig
-            {
-                ViewFactory = type => sp.GetService(type) ?? ActivatorUtilities.CreateInstance(sp, type),
-                ViewAssemblies = new List<System.Reflection.Assembly> { application.GetType().Assembly },
-            };
-            configureViews?.Invoke(config);
-            return config;
-        });
+        AddDefaultServices(services, application as IWindowManagerConfig ?? new ApplicationWindowManagerConfig(application),
+            sp => DesktopBootstrapper.CreateViewConfig(sp, application.GetType().Assembly, configureViews));
         services.Replace(ServiceDescriptor.Singleton<IHostLifetime>(_ =>
             new WpfHostLifetime(application, () => application.ShutdownGyedoAsync(), attach: false)));
     }
@@ -59,13 +50,9 @@ public static class GyedoHostingExtensions
     internal static void AddDefaultServices(IServiceCollection services, IWindowManagerConfig windowConfig,
         Func<IServiceProvider, ViewManagerConfig> viewConfig)
     {
-        services.TryAddSingleton(viewConfig);
-        services.TryAddSingleton<ViewManager>();
-        services.TryAddSingleton<IViewManager>(sp => sp.GetRequiredService<ViewManager>());
+        DesktopBootstrapper.AddServices<IViewManager, ViewManager, IWindowManager, WindowManager>(services, viewConfig);
         services.TryAddSingleton(windowConfig);
-        services.TryAddSingleton<IWindowManager, WindowManager>();
         services.TryAddSingleton<IWindowService, WpfWindowService>();
-        services.TryAddSingleton<IMessenger>(WeakReferenceMessenger.Default);
         services.TryAddTransient<IMessageBoxViewModel, MessageBoxViewModel>();
         services.TryAddSingleton<Func<IMessageBoxViewModel>>(sp => () => sp.GetRequiredService<IMessageBoxViewModel>());
     }
@@ -99,15 +86,7 @@ public static class GyedoHostingExtensions
         }
 
         lifetime.Attach();
-        try
-        {
-            await bootstrapper.StartAsync(Array.Empty<string>(), cancellationToken);
-        }
-        catch (OperationCanceledException) when (bootstrapper.ApplicationLifetime.ApplicationStopping.IsCancellationRequested
-            && !cancellationToken.IsCancellationRequested)
-        {
-            return false;
-        }
+        await bootstrapper.StartAsync(Array.Empty<string>(), cancellationToken);
         return !bootstrapper.ApplicationLifetime.ApplicationStopping.IsCancellationRequested;
     }
 

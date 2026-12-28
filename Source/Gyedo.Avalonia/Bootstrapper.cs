@@ -1,42 +1,37 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
+using Gyedo.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 
 namespace Gyedo.Avalonia;
 
 /// <summary>호스트가 서비스를 시작한 뒤 루트 ViewModel을 창으로 표시합니다.</summary>
-public class Bootstrapper<TRoot> where TRoot : class
+public class Bootstrapper<TRoot> : DesktopBootstrapper where TRoot : class
 {
-    public IServiceProvider Services { get; private set; }
+    private DesktopHost<IWindowManager> session;
+    private Application application;
+    public IServiceProvider Services => this.session?.Host?.Services;
     protected TRoot RootViewModel => this.Services.GetRequiredService<TRoot>();
 
-    protected virtual void ConfigureHost(HostApplicationBuilder builder) { }
-    protected virtual void ConfigureServices(IServiceCollection services) { }
-    protected virtual Task LaunchAsync() =>
+    protected override void DefaultConfigureServices(IServiceCollection services)
+    {
+        GyedoHostingExtensions.Register(services, this.application, null);
+        AddRoot<TRoot>(services);
+    }
+
+    protected override Task LaunchAsync() =>
         this.Services.GetRequiredService<IWindowService>().ShowWindowAsync(this.RootViewModel);
 
     public Task StartAsync(Application app)
     {
+        ArgumentNullException.ThrowIfNull(app);
         if (app.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
             throw new InvalidOperationException("Avalonia 데스크톱 수명이 필요합니다.");
+        if (this.application != null && this.application != app)
+            throw new InvalidOperationException("이미 다른 앱에 연결된 Bootstrapper입니다.");
 
-        var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
-        {
-            Args = desktop.Args, ContentRootPath = AppContext.BaseDirectory
-        });
-        builder.ConfigureContainer(new DefaultServiceProviderFactory(new ServiceProviderOptions
-        {
-            ValidateOnBuild = true,
-            ValidateScopes = true
-        }));
-        this.ConfigureHost(builder);
-        this.ConfigureServices(builder.Services);
-        if (!typeof(TRoot).IsAbstract) builder.Services.TryAddSingleton<TRoot>();
-        builder.ConfigureGyedo(app);
-        var host = builder.Build();
-        this.Services = host.Services;
-        return app.StartGyedoAsync(host, this.LaunchAsync);
+        this.session ??= GyedoHostingExtensions.CreateSession(app, desktop);
+        this.application = app;
+        return this.session.StartAsync(() => this.CreateHost(desktop.Args), this.LaunchAsync);
     }
 }

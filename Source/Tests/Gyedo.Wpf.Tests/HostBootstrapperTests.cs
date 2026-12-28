@@ -208,6 +208,47 @@ public class HostBootstrapperTests
     }
 
     [Test]
+    public async Task HostStopDuringStartupEndsWithoutLaunchingOrThrowing()
+    {
+        var service = new ProbeService { Starting = Task.Delay(Timeout.Infinite) };
+        await using var bootstrapper = new TestBootstrapper<RootViewModel>
+        {
+            Register = services => services.AddSingleton<IHostedService>(_ => service),
+        };
+        Task start = bootstrapper.StartAsync(Array.Empty<string>());
+        Assert.That(service.StartCount, Is.EqualTo(1));
+        bootstrapper.Services.GetRequiredService<IHostApplicationLifetime>().StopApplication();
+        await start.WaitAsync(TimeSpan.FromSeconds(5));
+        await bootstrapper.ShutdownAsync().WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.That(bootstrapper.LaunchCount, Is.Zero);
+        Assert.That(service.StopCount, Is.EqualTo(1));
+        Assert.That(service.DisposeCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task CancellingStartupSkipsLaunchAndDisposesTheServiceOnce()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var service = new ProbeService { Starting = gate.Task };
+        await using var bootstrapper = new TestBootstrapper<RootViewModel>
+        {
+            Register = services => services.AddSingleton<IHostedService>(_ => service),
+        };
+
+        Task start = bootstrapper.StartAsync(Array.Empty<string>(), cancellation.Token);
+        Assert.That(service.StartCount, Is.EqualTo(1));
+        cancellation.Cancel();
+        try { await start.WaitAsync(TimeSpan.FromSeconds(5)); }
+        catch (OperationCanceledException) { }
+        Assert.That(start.IsCanceled, Is.True);
+        await bootstrapper.StopAsync();
+        Assert.That(bootstrapper.LaunchCount, Is.Zero);
+        Assert.That(service.StopCount, Is.EqualTo(1));
+        Assert.That(service.DisposeCount, Is.EqualTo(1));
+    }
+
+    [Test]
     public async Task StoppingDuringStartupDoesNotLaunchTheWindow()
     {
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

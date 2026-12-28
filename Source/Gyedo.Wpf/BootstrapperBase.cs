@@ -1,3 +1,4 @@
+using Gyedo.Hosting;
 using Gyedo.Logging;
 using Gyedo.Xaml;
 using System;
@@ -14,7 +15,7 @@ namespace Gyedo;
 /// <summary>
 /// WPF 애플리케이션 초기화와 창 관리 설정의 공통 기반입니다.
 /// </summary>
-public abstract class BootstrapperBase : IBootstrapper, IWindowManagerConfig, IDisposable
+public abstract class BootstrapperBase : DesktopBootstrapper, IBootstrapper, IWindowManagerConfig, IDisposable
 {
     /// <summary>
     /// Gets the current application
@@ -96,11 +97,6 @@ public abstract class BootstrapperBase : IBootstrapper, IWindowManagerConfig, ID
     /// Hook called after the IoC container has been set up
     /// </summary>
     protected virtual void Configure() { }
-
-    /// <summary>
-    /// Called when the application is launched. Should display the root view using <see cref="DisplayRootViewAsync(object)"/>
-    /// </summary>
-    protected abstract Task LaunchAsync();
 
     /// <summary>
     /// Launch the root view
