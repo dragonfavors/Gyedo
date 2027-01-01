@@ -4,16 +4,16 @@
 
 계도(鷄刀)는 “닭 잡는 데 소 잡는 칼은 필요 없다”는 생각에서 만든 프로젝트 이름입니다. 원본 Stylet과 API·패키지 호환성을 제공하지 않습니다.
 
-**현재 소스는 .NET 11을 사용합니다.** NuGet에 배포된 `0.1.0-preview.2`는 .NET 10용입니다. 저장소를 직접 빌드하려면 [저장소 샘플 실행하기](#저장소-샘플-실행하기)를 참고하세요.
+**`0.1.0-preview.3`부터 .NET 11이 필요합니다.** .NET 10 앱은 [`0.1.0-preview.2`](https://github.com/dragonfavors/Gyedo/releases/tag/v0.1.0-preview.2)를 사용하세요. 저장소를 직접 빌드하려면 [저장소 샘플 실행하기](#저장소-샘플-실행하기)를 참고하세요.
 
-## NuGet으로 시작하기 · 0.1.0-preview.2
+## NuGet으로 시작하기 · 0.1.0-preview.3
 
-[.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)와 NuGet.org를 사용합니다. [이번 프리릴리스](https://github.com/dragonfavors/Gyedo/releases/tag/v0.1.0-preview.2)는 버전을 명시해 설치하세요. Visual Studio의 NuGet 패키지 관리자에서는 **시험판 포함**을 선택합니다.
+[.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)와 NuGet.org를 사용합니다. [이번 프리릴리스](https://github.com/dragonfavors/Gyedo/releases/tag/v0.1.0-preview.3)는 버전을 명시해 설치하세요. Visual Studio의 NuGet 패키지 관리자에서는 **시험판 포함**을 선택합니다.
 
-**새 앱**을 만들려면 [Gyedo.Templates](https://www.nuget.org/packages/Gyedo.Templates/0.1.0-preview.2)를 한 번 설치한 뒤 원하는 플랫폼의 명령을 실행하세요.
+**새 앱**을 만들려면 [Gyedo.Templates](https://www.nuget.org/packages/Gyedo.Templates/0.1.0-preview.3)를 한 번 설치한 뒤 원하는 플랫폼의 명령을 실행하세요.
 
 ```shell
-dotnet new install Gyedo.Templates@0.1.0-preview.2
+dotnet new install Gyedo.Templates@0.1.0-preview.3
 ```
 
 ### WPF · Windows
@@ -23,10 +23,10 @@ dotnet new gyedo -n MyWpfApp
 dotnet run --project MyWpfApp
 ```
 
-**기존 WPF 앱**은 `net10.0-windows`와 `UseWPF=true`를 사용하는 프로젝트 폴더에서 [Gyedo.Wpf](https://www.nuget.org/packages/Gyedo.Wpf/0.1.0-preview.2)를 추가합니다. `App.xaml`의 `StartupUri`를 제거하고 `g:ApplicationLoader`에 Bootstrapper를 연결하세요. [WPF 설정과 첫 화면 예제](https://github.com/dragonfavors/Gyedo/wiki/WPF-Quick-Start)
+**기존 WPF 앱**은 `net11.0-windows`와 `UseWPF=true`를 사용하는 프로젝트 폴더에서 [Gyedo.Wpf](https://www.nuget.org/packages/Gyedo.Wpf/0.1.0-preview.3)를 추가합니다. `App.xaml`의 `StartupUri`를 제거하고 `g:ApplicationLoader`에 Bootstrapper를 연결하세요. [WPF 설정과 첫 화면 예제](https://github.com/dragonfavors/Gyedo/tree/v0.1.0-preview.3/Source/Gyedo.Templates/templates/GyedoApplication-CSharp)
 
 ```shell
-dotnet add package Gyedo.Wpf --version 0.1.0-preview.2
+dotnet add package Gyedo.Wpf --version 0.1.0-preview.3
 ```
 
 ### Avalonia 데스크톱 · Windows, macOS, Linux
@@ -36,13 +36,13 @@ dotnet new gyedo-avalonia -n MyAvaloniaApp
 dotnet run --project MyAvaloniaApp
 ```
 
-**기존 Avalonia 앱**은 `net10.0` 데스크톱 프로젝트 폴더에서 [Gyedo.Avalonia](https://www.nuget.org/packages/Gyedo.Avalonia/0.1.0-preview.2)를 추가합니다. `App.axaml.cs`의 `OnFrameworkInitializationCompleted`에서 Bootstrapper를 시작하세요. 템플릿은 `Avalonia.Desktop`과 `Avalonia.Themes.Fluent` 12.2.2를 사용합니다. [Avalonia 설정과 첫 화면 예제](https://github.com/dragonfavors/Gyedo/wiki/Avalonia-Quick-Start)
+**기존 Avalonia 앱**은 `net11.0` 데스크톱 프로젝트 폴더에서 [Gyedo.Avalonia](https://www.nuget.org/packages/Gyedo.Avalonia/0.1.0-preview.3)를 추가합니다. `App.axaml.cs`의 `OnFrameworkInitializationCompleted`에서 Bootstrapper를 시작하세요. 템플릿은 `Avalonia.Desktop`과 `Avalonia.Themes.Fluent` 12.2.2를 사용합니다. [Avalonia 설정과 첫 화면 예제](https://github.com/dragonfavors/Gyedo/tree/v0.1.0-preview.3/Source/Gyedo.Templates/templates/GyedoAvalonia-CSharp)
 
 ```shell
-dotnet add package Gyedo.Avalonia --version 0.1.0-preview.2
+dotnet add package Gyedo.Avalonia --version 0.1.0-preview.3
 ```
 
-두 템플릿 모두 **Hello Gyedo!** 창이 열리면 성공입니다. 첫 화면은 `Pages/ShellViewModel.cs`와 `Pages/ShellView.xaml` 또는 `Pages/ShellView.axaml`에서 수정하세요. [Gyedo.Core](https://www.nuget.org/packages/Gyedo.Core/0.1.0-preview.2)는 각 UI 패키지와 함께 설치됩니다.
+두 템플릿 모두 **Hello Gyedo!** 창이 열리면 성공입니다. 첫 화면은 `Pages/ShellViewModel.cs`와 `Pages/ShellView.xaml` 또는 `Pages/ShellView.axaml`에서 수정하세요. [Gyedo.Core](https://www.nuget.org/packages/Gyedo.Core/0.1.0-preview.3)는 각 UI 패키지와 함께 설치됩니다.
 
 ## 저장소 샘플 실행하기
 
@@ -326,14 +326,14 @@ WPF 연결 전의 `SynchronousDispatcher`는 현재 스레드에서 즉시 시�
 
 ## 템플릿 없이 WPF 앱 설정
 
-배포된 `0.1.0-preview.2`를 .NET 10 WPF 프로젝트에 연결하는 예제입니다. 프로젝트 이름은 `MyApp`으로 가정합니다.
+이 예제에서는 .NET 11 WPF 프로젝트에 `Gyedo.Wpf` 0.1.0-preview.3을 설치합니다. 프로젝트 이름은 `MyApp`으로 가정합니다.
 
 ### 1. NuGet 패키지 설치
 
 앱의 `.csproj`가 있는 폴더에서 실행합니다.
 
 ```powershell
-dotnet add package Gyedo.Wpf --version 0.1.0-preview.2
+dotnet add package Gyedo.Wpf --version 0.1.0-preview.3
 ```
 
 ### 2. 첫 화면 준비
