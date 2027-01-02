@@ -15,6 +15,6 @@ for app in Gyedo.Samples.Avalonia GyedoSmoke; do
   pid=$(xcrun simctl launch "$device" "$id" | awk '{print $NF}')
   sleep 6
   kill -0 "$pid"
-  xcrun simctl io "$device" screenshot "$dir/$app.png"
+  xcrun simctl io "$device" screenshot --display=1 "$dir/$app.png"
   xcrun simctl terminate "$device" "$id"
 done
