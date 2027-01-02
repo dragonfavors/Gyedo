@@ -47,9 +47,13 @@ jobs:
       - name: Prepare Android SDK and emulator
         if: matrix.platform == 'Android'
         run: |
-          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
-          echo no | avdmanager create avd -n gyedo -k "system-images;android-35;google_apis;x86_64"
-          sudo setfacl -m u:"$(id -un)":rw /dev/kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          "$tools/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
+          echo no | "$tools/avdmanager" create avd -n gyedo -k "system-images;android-35;google_apis;x86_64"
+          if [[ ! -w /dev/kvm ]]; then
+            sudo setfacl -m u:"$(id -un)":rw /dev/kvm
+          fi
       - name: Build the sample and a new app from the NuGet template
         shell: pwsh
         run: ./eng/Verify-Avalonia.ps1 -Platform ${{ matrix.platform }} -Output "$env:RUNNER_TEMP/gyedo"
