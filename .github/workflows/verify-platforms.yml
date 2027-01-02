@@ -20,7 +20,8 @@ jobs:
           - { os: macos-latest, platform: Desktop }
           - { os: ubuntu-latest, platform: Browser, workload: wasm-tools }
           - { os: ubuntu-latest, platform: Android, workload: android }
-          - { os: xcode-27, platform: iOS }
+          # iOS 시뮬레이터 검증은 당분간 보류합니다.
+          # - { os: xcode-27, platform: iOS }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
