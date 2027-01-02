@@ -7,8 +7,21 @@ using System.Threading.Tasks;
 
 namespace Gyedo;
 
+// 네이티브 창과 그 안에 열린 화면을 한 번에 검사하고 안쪽부터 닫습니다.
+internal interface IWindowGroup
+{
+    IEnumerable<IWindowEntry> OpenEntries { get; }
+}
+
+internal interface IWindowEntry
+{
+    Task<bool> Batch { get; set; }
+    Task<bool> CheckForShutdownAsync();
+    Task<bool> CloseApprovedAsync(bool? result);
+}
+
 /// <summary>UI 스레드에서 창의 등록, 화면 활성화와 비동기 종료 순서를 관리합니다.</summary>
-public abstract class WindowManagerBase<TWindow> : IWindowLifetime where TWindow : class
+public abstract class WindowManagerBase<TWindow> : IWindowLifetime, IWindowGroup where TWindow : class
 {
     private readonly List<WindowSession> sessions = new();
     private Task<bool> closingAll;
@@ -75,7 +88,20 @@ public abstract class WindowManagerBase<TWindow> : IWindowLifetime where TWindow
         this.sessions.Find(session => ReferenceEquals(session.Window, window));
 
     /// <summary>열린 창 모두가 허용하면 마지막에 연 창부터 닫습니다. 거절 후에는 재시도할 수 있습니다.</summary>
-    public Task<bool> CloseAllAsync() => BeginClose(ref this.closingAll, this.CloseAllCoreAsync);
+    public Task<bool> CloseAllAsync() => BeginClose(ref this.closingAll,
+        () => CloseGroupAsync(this.Entries, this.closingAll));
+
+    IEnumerable<IWindowEntry> IWindowGroup.OpenEntries => this.Entries();
+
+    private IEnumerable<IWindowEntry> Entries() =>
+        this.sessions.AsEnumerable().Reverse().SelectMany(session => session.Entries());
+
+    /// <summary>플랫폼의 뒤로 가기 요청도 창 종료와 같은 확인 절차를 따릅니다.</summary>
+    protected Task<bool> RequestCloseAsync(TWindow window, bool? result = null) =>
+        this.Find(window)?.CloseAsync(result) ?? Task.FromResult(false);
+
+    /// <summary>모든 창의 정리 중에는 이전 화면을 다시 활성화하지 않습니다.</summary>
+    protected bool IsClosingAll => this.closingAll is { IsCompleted: false };
 
     // 사용자 코드가 동기적으로 닫기를 다시 요청해도 먼저 등록한 Task를 돌려줍니다.
     private static Task<bool> BeginClose(ref Task<bool> pending, Func<Task<bool>> close)
@@ -94,22 +120,30 @@ public abstract class WindowManagerBase<TWindow> : IWindowLifetime where TWindow
         }
     }
 
-    private async Task<bool> CloseAllCoreAsync()
+    private static async Task<bool> CloseGroupAsync(Func<IEnumerable<IWindowEntry>> entries,
+        Task<bool> batch, IWindowEntry owner = null, bool? result = null)
     {
-        var snapshot = this.sessions.AsEnumerable().Reverse().ToArray();
-        foreach (var session in snapshot) session.Batch = this.closingAll;
+        var snapshot = entries().ToArray();
+        foreach (var session in snapshot)
+        {
+            if (session.Batch is { IsCompleted: false } other && other != batch)
+            {
+                if (!await other) return false;
+            }
+            session.Batch = batch;
+        }
         foreach (var session in snapshot)
             if (!await session.CheckForShutdownAsync()) return false;
 
         // 확인 대화상자가 열린 동안 새로 생긴 창에는 종료 동의를 받지 않았습니다.
-        if (this.sessions.Except(snapshot).Any()) return false;
+        if (entries().Except(snapshot).Any()) return false;
         foreach (var session in snapshot)
-            if (!await session.CloseAsync(null, checkGuard: false)) return false;
-        return this.sessions.Count == 0;
+            if (!await session.CloseApprovedAsync(session == owner ? result : null)) return false;
+        return !entries().Any();
     }
 
     /// <summary>플랫폼 이벤트와 ViewModel의 닫기 요청을 한 경로에서 처리합니다.</summary>
-    protected abstract class WindowSession : IChildDelegate
+    protected abstract class WindowSession : IChildDelegate, IWindowEntry
     {
         private static readonly ILogger logger = LogManager.GetLogger(typeof(WindowSession));
         private readonly object model;
@@ -119,7 +153,24 @@ public abstract class WindowManagerBase<TWindow> : IWindowLifetime where TWindow
         private bool allowClose;
         private bool closed;
         private bool lifecycleClosed;
-        internal Task<bool> Batch { get; set; }
+        private Task<bool> batch;
+        Task<bool> IWindowEntry.Batch { get => this.batch; set => this.batch = value; }
+        /// <summary>소유 창과 함께 닫아야 할 내부 화면 관리자입니다.</summary>
+        protected virtual IWindowLifetime ChildWindows => null;
+        /// <summary>현재 창을 단독으로 닫을 수 있는지 확인합니다. 전체 종료 시에는 적용하지 않습니다.</summary>
+        protected virtual bool CanCloseIndividually => true;
+
+        /// <summary>창을 닫은 뒤 비동기 후처리를 기다립니다.</summary>
+        protected virtual Task AfterCloseAsync(bool batchClosing) => Task.CompletedTask;
+
+        internal IEnumerable<IWindowEntry> Entries()
+        {
+            if (this.closed) yield break;
+            if (this.ChildWindows is IWindowGroup children)
+                foreach (var child in children.OpenEntries) yield return child;
+            yield return this;
+        }
+
         internal TWindow Owner { get; }
 
         /// <summary>이 연결이 관리하는 네이티브 창입니다.</summary>
@@ -188,7 +239,7 @@ public abstract class WindowManagerBase<TWindow> : IWindowLifetime where TWindow
             catch (Exception error) { logger.Error(error); }
         }
 
-        internal Task<bool> CheckForShutdownAsync() =>
+        Task<bool> IWindowEntry.CheckForShutdownAsync() =>
             this.closing is { IsCompleted: false } ? this.closing : this.CanCloseAsync();
 
         private Task<bool> CanCloseAsync() =>
@@ -198,12 +249,19 @@ public abstract class WindowManagerBase<TWindow> : IWindowLifetime where TWindow
         public Task<bool> CloseItemAsync(object item, bool? dialogResult = null) =>
             ReferenceEquals(item, this.model) ? this.CloseAsync(dialogResult) : Task.FromResult(false);
 
-        internal Task<bool> CloseAsync(bool? result, bool checkGuard = true)
+        internal Task<bool> CloseAsync(bool? result)
         {
             if (this.closed) return Task.FromResult(true);
-            if (checkGuard && this.Batch is { IsCompleted: false }) return this.Batch;
-            return BeginClose(ref this.closing, () => this.CloseCoreAsync(result, checkGuard));
+            if (this.batch is { IsCompleted: false }) return this.batch;
+            if (this.closing is { IsCompleted: false }) return this.closing;
+            if (!this.CanCloseIndividually) return Task.FromResult(false);
+            if (this.ChildWindows is IWindowGroup children && children.OpenEntries.Any())
+                return BeginClose(ref this.batch, () => CloseGroupAsync(this.Entries, this.batch, this, result));
+            return BeginClose(ref this.closing, () => this.CloseCoreAsync(result, true));
         }
+
+        Task<bool> IWindowEntry.CloseApprovedAsync(bool? result) =>
+            this.closed ? Task.FromResult(true) : BeginClose(ref this.closing, () => this.CloseCoreAsync(result, false));
 
         private async Task<bool> CloseCoreAsync(bool? result, bool checkGuard)
         {
@@ -218,6 +276,7 @@ public abstract class WindowManagerBase<TWindow> : IWindowLifetime where TWindow
                 try { this.CloseWindow(result); }
                 finally { this.allowClose = false; }
             }, DispatchPriority.Highest);
+            if (this.closed) await this.AfterCloseAsync(!checkGuard);
             return this.closed;
         }
 

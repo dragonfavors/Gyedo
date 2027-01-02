@@ -5,8 +5,6 @@ CSPROJ = 'Source/Gyedo.Wpf/Gyedo.Wpf.csproj'
 AVALONIA_CSPROJ = 'Source/Gyedo.Avalonia/Gyedo.Avalonia.csproj'
 TEMPLATES_CSPROJ = 'Source/Gyedo.Templates/Gyedo.Templates.csproj'
 
-TEMPLATES_DIR = 'Source/Gyedo.Templates/templates'
-
 desc "Build the project using the current CONFIG (or Debug)"
 task :build do
   sh 'dotnet', 'build', '-c', CONFIG, 'Gyedo.sln'
@@ -34,12 +32,6 @@ task :version, [:version] do |t, args|
   [CORE_CSPROJ, CSPROJ, AVALONIA_CSPROJ, TEMPLATES_CSPROJ].each do |csproj|
     content = IO.read(csproj)
     content[/<VersionPrefix>(.+?)<\/VersionPrefix>/, 1] = version
-    File.open(csproj, 'w'){ |f| f.write(content) }
-  end
-
-  Dir[File.join(TEMPLATES_DIR, '**/*.csproj')].each do |csproj|
-    content = IO.read(csproj)
-    content[/<PackageReference Include="Gyedo\.(?:Wpf|Avalonia)" Version="(.+?)" \/>/, 1] = version
     File.open(csproj, 'w'){ |f| f.write(content) }
   end
 end

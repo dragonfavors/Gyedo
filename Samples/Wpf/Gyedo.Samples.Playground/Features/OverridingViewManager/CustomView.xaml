@@ -1,0 +1,11 @@
+<UserControl x:Class="Gyedo.Samples.OverridingViewManager.CustomView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock Text="CustomViewManager" Style="{StaticResource Title}" />
+            <TextBlock Text="ViewModel 특성으로 ShellViewModel을 CustomView에 연결했습니다."
+                       Style="{StaticResource Body}" Margin="0,8,0,0"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

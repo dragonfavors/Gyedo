@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <RootNamespace>Gyedo.Samples.DesignMode</RootNamespace>
-  </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="..\..\Shared\DesignMode\**\*.cs" LinkBase="Shared" />
-  </ItemGroup>
-</Project>

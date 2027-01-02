@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Gyedo.Hosting;
 
-/// <summary>데스크톱 어댑터에서 사용하는 호스트 구성과 서비스 등록 규칙입니다.</summary>
+/// <summary>UI 어댑터에서 사용하는 호스트 구성과 서비스 등록 규칙입니다.</summary>
 public abstract class DesktopBootstrapper
 {
     /// <summary>실행 파일 폴더를 설정 기준 경로로 사용합니다.</summary>
@@ -48,7 +49,7 @@ public abstract class DesktopBootstrapper
     }
 
     /// <summary>구체 루트 타입의 생성과 폐기를 호스트에 맡깁니다. 추상 타입은 앱에서 구현을 등록합니다.</summary>
-    protected static void AddRoot<TRoot>(IServiceCollection services) where TRoot : class
+    protected static void AddRoot<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TRoot>(IServiceCollection services) where TRoot : class
     {
         if (!typeof(TRoot).IsAbstract) services.TryAddSingleton<TRoot>();
     }
@@ -67,7 +68,11 @@ public abstract class DesktopBootstrapper
     }
 
     /// <summary>두 플랫폼이 공유하는 기본 서비스와 어댑터별 싱글턴을 등록합니다.</summary>
-    public static void AddServices<TViewManager, TViewImplementation, TWindowManager, TWindowImplementation>(
+    public static void AddServices<
+        TViewManager,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TViewImplementation,
+        TWindowManager,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TWindowImplementation>(
         IServiceCollection services, Func<IServiceProvider, ViewManagerConfig> viewConfig)
         where TViewManager : class
         where TViewImplementation : class, TViewManager

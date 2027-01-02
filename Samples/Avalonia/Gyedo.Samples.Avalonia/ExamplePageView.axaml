@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:g="https://github.com/dragonfavors/Gyedo"
+             xmlns:local="using:Gyedo.Samples.Gallery"
+             x:Class="Gyedo.Samples.Gallery.ExamplePageView"
+             x:DataType="local:ExamplePageViewModel">
+    <Border Background="{StaticResource Paper}" Padding="16">
+        <Grid MaxWidth="980" RowDefinitions="Auto,*" RowSpacing="14">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                <TextBlock Text="{Binding Example.Summary}" Classes="title" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Content="코드 보기" Command="{Binding Example.ShowSourceCommand}"/>
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Example.Guide}" Classes="body"/>
+            </Grid>
+            <Border Grid.Row="1" Classes="card" Padding="0" ClipToBounds="True">
+                <ContentControl g:View.Model="{Binding ActiveItem}" HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch"/>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

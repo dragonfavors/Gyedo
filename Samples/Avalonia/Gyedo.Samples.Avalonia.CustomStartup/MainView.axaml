@@ -1,9 +1,0 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="Gyedo.Samples.CustomStartup.MainView"
-        Width="480" Height="220" WindowStartupLocation="CenterScreen">
-    <StackPanel Margin="24" Spacing="20" VerticalAlignment="Center">
-        <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
-        <Button Command="{Binding CloseCommand}">닫기</Button>
-    </StackPanel>
-</Window>

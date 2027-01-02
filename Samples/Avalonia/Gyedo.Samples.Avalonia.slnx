@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="../Shared/Gyedo.Samples.Shared.csproj" />
+  <Project Path="Gyedo.Samples.Avalonia/Gyedo.Samples.Avalonia.csproj" />
+  <Project Path="Gyedo.Samples.Avalonia.Desktop/Gyedo.Samples.Avalonia.Desktop.csproj" />
+  <Project Path="Gyedo.Samples.Avalonia.Android/Gyedo.Samples.Avalonia.Android.csproj" />
+  <Project Path="Gyedo.Samples.Avalonia.iOS/Gyedo.Samples.Avalonia.iOS.csproj" />
+  <Project Path="Gyedo.Samples.Avalonia.Browser/Gyedo.Samples.Avalonia.Browser.csproj" />
+</Solution>

@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <VersionPrefix>0.0.0</VersionPrefix>
     <PackageId>Gyedo.Avalonia</PackageId>
-    <PackageTags>Avalonia;MVVM;ViewModel;Screen;Conductor</PackageTags>
+    <PackageTags>Avalonia;MVVM;ViewModel;Screen;Conductor;Android;iOS;WebAssembly</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryType>git</RepositoryType>
@@ -13,7 +13,7 @@
     <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
     <Authors>Antony Male;dragonfavors</Authors>
     <Copyright>Copyright © 2014 Antony Male; © 2026 dragonfavors</Copyright>
-    <Description>Gyedo의 Avalonia 데스크톱 화면 연결, 비동기 창 관리, Generic Host 통합 및 UI 디스패처</Description>
+    <Description>Gyedo의 Avalonia 데스크톱, Android, iOS, WebAssembly 화면 연결과 앱 내부 탐색, 대화상자, Generic Host 통합</Description>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <EmbedAllSources>true</EmbedAllSources>
   </PropertyGroup>

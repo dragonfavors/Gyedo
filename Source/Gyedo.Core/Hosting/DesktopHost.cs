@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Gyedo.Hosting;
 
-/// <summary>데스크톱 앱 한 개의 호스트 시작, 종료 확인, 서비스 정리와 폐기를 관리합니다.</summary>
+/// <summary>UI 앱 한 개의 호스트 시작, 종료 확인, 서비스 정리와 폐기를 관리합니다.</summary>
 public abstract class DesktopHost<TWindowManager> : IDisposable, IAsyncDisposable where TWindowManager : class, IWindowLifetime
 {
     private readonly object gate = new();
@@ -28,6 +28,9 @@ public abstract class DesktopHost<TWindowManager> : IDisposable, IAsyncDisposabl
 
     /// <summary>호스트 구성 전에 플랫폼 이벤트와 리소스를 연결합니다.</summary>
     protected virtual void Attach() { }
+
+    /// <summary>호스트 구성 직후 서비스 시작을 기다리기 전에 UI 진입점을 연결합니다.</summary>
+    protected virtual void OnHostBuilt() { }
 
     /// <summary>종료 처리를 UI 스레드에 예약합니다.</summary>
     protected abstract void Post(Action action);
@@ -70,6 +73,7 @@ public abstract class DesktopHost<TWindowManager> : IDisposable, IAsyncDisposabl
         {
             this.Attach();
             this.Host = build();
+            this.OnHostBuilt();
             lifetime = this.Services.GetRequiredService<IHostApplicationLifetime>();
             this.stoppingRegistration = lifetime.ApplicationStopping.Register(this.OnHostStopping);
             await this.Host.StartAsync(cancellationToken);

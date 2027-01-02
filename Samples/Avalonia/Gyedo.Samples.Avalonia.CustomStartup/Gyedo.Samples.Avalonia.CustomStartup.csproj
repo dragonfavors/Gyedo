@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <RootNamespace>Gyedo.Samples.CustomStartup</RootNamespace>
-  </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="..\..\Shared\CustomStartup\**\*.cs" LinkBase="Shared" />
-  </ItemGroup>
-</Project>

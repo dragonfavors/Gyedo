@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Gyedo.Samples.ModelValidation.Pages"
+        x:DataType="local:UserViewModel"
+        x:Class="Gyedo.Samples.ModelValidation.Pages.UserView">
+    <UserControl.Resources>
+        <local:AgeConverter x:Key="AgeConverter"/>
+    </UserControl.Resources>
+    <ScrollViewer>
+        <StackPanel Margin="24" Spacing="8">
+            <TextBlock Text="User name"/><TextBox Text="{Binding UserName}"/>
+            <TextBlock Text="Email"/><TextBox Text="{Binding Email}"/>
+            <TextBlock Text="Age"/><TextBox Text="{Binding Age, Converter={StaticResource AgeConverter}}"/>
+            <TextBlock Text="Password"/><TextBox PasswordChar="●" Text="{Binding Password}"/>
+            <TextBlock Text="Confirm password"/><TextBox PasswordChar="●" Text="{Binding PasswordConfirmation}"/>
+            <CheckBox IsChecked="{Binding ShouldAutoValidate}" Content="Auto-Validate"/>
+            <Button Classes="accent" Content="Submit" Command="{Binding SubmitCommand}"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

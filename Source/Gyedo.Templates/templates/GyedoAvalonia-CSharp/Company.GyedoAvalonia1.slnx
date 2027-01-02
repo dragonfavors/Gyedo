@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Company.GyedoAvalonia1/Company.GyedoAvalonia1.csproj" />
+  <Project Path="Company.GyedoAvalonia1.Desktop/Company.GyedoAvalonia1.Desktop.csproj" />
+  <Project Path="Company.GyedoAvalonia1.Android/Company.GyedoAvalonia1.Android.csproj" />
+  <Project Path="Company.GyedoAvalonia1.iOS/Company.GyedoAvalonia1.iOS.csproj" />
+  <Project Path="Company.GyedoAvalonia1.Browser/Company.GyedoAvalonia1.Browser.csproj" />
+</Solution>

@@ -1,0 +1,13 @@
+<UserControl MaxWidth="385" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Gyedo.Samples.HelloDialog"
+        x:DataType="local:Dialog1ViewModel"
+        x:Class="Gyedo.Samples.HelloDialog.Dialog1View">
+    <StackPanel Margin="22" Spacing="16">
+        <TextBox Text="{Binding Name}" PlaceholderText="What is your name?"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Command="{Binding CloseCommand}">Cancel</Button>
+            <Button Command="{Binding SaveCommand}" IsDefault="True" Classes="accent">Save</Button>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Gyedo.Samples.Gallery"
+             x:Class="Gyedo.Samples.Gallery.ExampleCatalogView"
+             x:DataType="local:ExampleCatalogViewModel">
+    <ScrollViewer Background="{StaticResource Paper}">
+        <StackPanel MaxWidth="1000" Margin="16,24">
+            <TextBlock Text="Gyedo 예제" FontSize="26" FontWeight="Bold"/>
+            <TextBlock Classes="body" Margin="0,8,0,18"
+                       Text="예제를 선택해 실행하거나 코드를 열어 구현을 살펴보세요. 뒤로 가면 이전 화면으로 돌아갑니다."/>
+            <ItemsControl x:Name="Catalog" ItemsSource="{Binding Examples}" Margin="-5,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="1"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="local:Example">
+                        <Border Classes="card" Padding="6" Margin="5">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Button Classes="quiet" Command="{Binding OpenCommand}" Padding="10,8"
+                                        AutomationProperties.Name="{Binding Name}" HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontSize="17"
+                                                   Foreground="{StaticResource Ink}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Summary}" Classes="body" FontWeight="Normal"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="1" Content="코드" VerticalAlignment="Center" Margin="4,0,8,0"
+                                        AutomationProperties.Name="{Binding Name, StringFormat='{}{0} 코드 보기'}"
+                                        Command="{Binding ShowSourceCommand}"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

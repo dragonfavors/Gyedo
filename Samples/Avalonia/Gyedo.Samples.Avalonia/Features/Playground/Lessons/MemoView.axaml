@@ -1,0 +1,17 @@
+<UserControl MaxWidth="460" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Gyedo.Samples.Playground"
+        x:DataType="local:MemoViewModel"
+        x:Class="Gyedo.Samples.Playground.MemoView" Background="White">
+    <StackPanel Margin="26">
+        <TextBlock Text="제주 여행 메모" Classes="title"/>
+        <TextBox Name="Editor" Text="{Binding Draft}" Classes="field" AcceptsReturn="True" TextWrapping="Wrap"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="메모 내용"
+                 Margin="0,16,0,6" Height="126" MaxLength="240"/>
+        <TextBlock Text="{Binding Draft.Length, StringFormat='{}{0} / 240'}" Classes="label" HorizontalAlignment="Right"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0" Spacing="9">
+            <Button Command="{Binding CancelCommand}" Content="취소"/>
+            <Button Classes="primary" Command="{Binding SaveCommand}" Content="저장" IsDefault="True"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

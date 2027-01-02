@@ -16,6 +16,8 @@ public class RedditClient : IRedditClient
 {
     private readonly IRedditApi api;
 
+    public RedditClient(IRedditApi api) => this.api = api;
+
     public RedditClient()
     {
         this.api = RestClient.For<IRedditApi>("https://www.reddit.com");

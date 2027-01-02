@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Gyedo.Samples.RedditBrowser.Pages"
+        x:DataType="local:TaskbarViewModel"
+        xmlns:api="using:Gyedo.Samples.RedditBrowser.RedditApi"
+        x:Class="Gyedo.Samples.RedditBrowser.Pages.TaskbarView">
+    <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+        <TextBlock Grid.ColumnSpan="3" Text="Subreddit  /r/" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding Subreddit}" PlaceholderText="dotnet"/>
+        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding SortModes}" SelectedItem="{Binding SelectedSortMode}">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="api:SortMode"><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Grid.Row="1" Grid.Column="2" IsDefault="True" Command="{Binding OpenCommand}" Classes="accent">Open</Button>
+    </Grid>
+</UserControl>

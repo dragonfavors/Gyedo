@@ -12,18 +12,26 @@ public partial class DialogsViewModel : Screen, ILesson
     [ObservableProperty] private string memo = "아침 일찍 일출을 보고, 해안길을 천천히 걷기.";
     [ObservableProperty] private string result = "이 실습에서 저장한 메모는 앱을 닫을 때까지 유지됩니다.";
 
-    public DialogsViewModel(IWindowService windows)
+    private readonly IInAppWindowService inApp;
+
+    public DialogsViewModel(IWindowService windows, IInAppWindowService inApp = null)
     {
+        this.inApp = inApp;
         this.DisplayName = "대화상자";
         this.windows = windows;
     }
 
     [RelayCommand]
-    private async Task EditAsync()
+    private Task EditAsync() => this.OpenEditorAsync(this.windows, "IWindowService");
+
+    [RelayCommand]
+    private Task EditInAppAsync() => this.OpenEditorAsync(this.inApp ?? this.windows, "IInAppWindowService");
+
+    private async Task OpenEditorAsync(IWindowService service, string name)
     {
-        var editor = new MemoViewModel(this.Memo, this.windows, this.Journal);
-        this.Journal.Write(nameof(IWindowService.ShowDialogAsync), "메모 편집 창을 열고 결과를 기다립니다.");
-        bool? saved = await this.windows.ShowDialogAsync(editor);
+        var editor = new MemoViewModel(this.Memo, service, this.Journal);
+        this.Journal.Write(nameof(IWindowService.ShowDialogAsync), $"{name}로 메모 편집 화면을 열고 결과를 기다립니다.");
+        bool? saved = await service.ShowDialogAsync(editor);
         if (saved == true) this.Memo = editor.Draft.Trim();
         this.Result = saved == true ? "저장했습니다. 편집 결과가 true로 돌아왔습니다." : "편집을 취소해 원래 메모를 유지했습니다.";
         this.Journal.Write(nameof(IWindowService.ShowDialogAsync), this.Result);

@@ -1,15 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Gyedo.Playground</AssemblyName>
     <RootNamespace>Gyedo.Samples.Playground</RootNamespace>
+    <StartupObject>Gyedo.Samples.Playground.Program</StartupObject>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\..\Shared\Playground\**\*.cs" LinkBase="Shared" />
     <ProjectReference Include="..\..\..\Source\Gyedo.Wpf\Gyedo.Wpf.csproj" />
-    <!-- 실행 중인 예제와 같은 소스를 오프라인에서도 읽을 수 있게 포함합니다. -->
-    <EmbeddedResource Include="..\..\Shared\Playground\**\*.cs;*.xaml;Lessons\*.xaml" LogicalName="Source.%(Filename)%(Extension)" />
+    <ProjectReference Include="..\..\Shared\Gyedo.Samples.Shared.csproj" />
+    <EmbeddedResource Include="Features\**\*.xaml;Features\**\*.cs;App.xaml;App.xaml.cs;GalleryBootstrapper.cs;GalleryView.xaml;GalleryViewModel.cs;ExampleCatalogView.xaml;ExamplePageView.xaml"
+                      LogicalName="Source/%(RelativeDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <RootNamespace>Gyedo.Samples.NavigationController</RootNamespace>
-  </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="..\..\Shared\NavigationController\**\*.cs" LinkBase="Shared" />
-  </ItemGroup>
-</Project>

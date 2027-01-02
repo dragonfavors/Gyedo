@@ -1,0 +1,11 @@
+<UserControl x:Class="Gyedo.Samples.RedditBrowser.Pages.ShellView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:g="https://github.com/dragonfavors/Gyedo">
+    <DockPanel>
+        <GroupBox DockPanel.Dock="Top" Header="Navigate to">
+            <ContentControl g:View.Model="{Binding Taskbar}"/>
+        </GroupBox>
+        <TabControl ItemContainerStyle="{StaticResource SampleTab}" Style="{StaticResource GyedoConductorTabControl}"/>
+    </DockPanel>
+</UserControl>

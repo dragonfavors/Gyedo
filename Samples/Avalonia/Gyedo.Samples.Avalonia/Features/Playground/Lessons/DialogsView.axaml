@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Gyedo.Samples.Playground"
+        x:DataType="local:DialogsViewModel"
+        x:Class="Gyedo.Samples.Playground.DialogsView">
+    <StackPanel>
+        <Border Classes="card">
+            <StackPanel>
+                <Border Height="150" CornerRadius="10" Background="{StaticResource Jeju}"/>
+                <TextBlock Text="제주 여행 메모" Classes="title" Margin="0,20,0,10"/>
+                <Grid MinHeight="47">
+                    <TextBlock TextWrapping="Wrap" FontSize="16" Text="{Binding Memo}"/>
+                    <TextBlock Classes="body" IsVisible="{Binding Memo, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                               Text="메모가 비어 있습니다. 새 내용을 작성해 보세요."/>
+                </Grid>
+                <WrapPanel Margin="0,20,0,0">
+                    <Button Classes="primary" Command="{Binding EditCommand}" Content="메모 편집" Margin="0,0,8,8"/>
+                    <Button Command="{Binding EditInAppCommand}" Content="앱 안에서 편집" Margin="0,0,8,8"/>
+                    <Button Command="{Binding DeleteCommand}" Content="메모 삭제"
+                            IsEnabled="{Binding Memo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding Result}" Classes="body" Margin="0,16,0,0"/>
+            </StackPanel>
+        </Border>
+        <Border Classes="guide">
+            <StackPanel Spacing="5">
+                <TextBlock Text="IWindowService.ShowDialogAsync" Classes="code"/>
+                <TextBlock Classes="body" Text="메모 편집은 데스크톱에서 별도 창을 엽니다. 앱 안에서 편집은 모든 플랫폼에서 같은 팝업을 엽니다. 두 방식 모두 닫기 확인과 저장 결과를 기다립니다."/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

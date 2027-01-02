@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:g="https://github.com/dragonfavors/Gyedo"
+        xmlns:local="using:Gyedo.Samples.NavigationController.Pages"
+        x:DataType="local:ShellViewModel"
+        x:Class="Gyedo.Samples.NavigationController.Pages.ShellView">
+    <DockPanel Margin="18">
+        <ContentControl DockPanel.Dock="Top" g:View.Model="{Binding HeaderViewModel}"/>
+        <ContentControl g:View.Model="{Binding ActiveItem}" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+    </DockPanel>
+</UserControl>

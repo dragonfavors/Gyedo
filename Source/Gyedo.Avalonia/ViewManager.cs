@@ -12,15 +12,18 @@ public interface IViewManager
     Control CreateViewForModel(object model);
     void BindViewToModel(Control view, object model);
     Control CreateAndBindViewForModelIfNecessary(object model);
+
+    /// <summary>Activity가 교체될 때 화면의 상태를 유지하고 이전 UI 연결을 해제합니다.</summary>
+    void ReleaseViews() { }
 }
 
 /// <summary>공통 규칙으로 Avalonia View를 찾고 Screen이 닫힐 때까지 재사용합니다.</summary>
 public class ViewManager(ViewManagerConfig config) : ViewLocator(config), IViewManager
 {
-    private readonly ConditionalWeakTable<object, Control> views = new();
+    private readonly ConditionalWeakTable<object, Connection> views = new();
 
     public virtual Control GetView(object model) =>
-        model != null && this.views.TryGetValue(model, out Control view) ? view : null;
+        model != null && this.views.TryGetValue(model, out var connection) ? connection.View : null;
 
     public virtual Control CreateViewForModel(object model)
     {
@@ -53,14 +56,24 @@ public class ViewManager(ViewManagerConfig config) : ViewLocator(config), IViewM
 
         View.SetManager(view, this);
         view.DataContext = model;
-        if (model is IScreenState) this.views.Add(model, view);
         if (model is IScreenState or IViewLifecycleAware)
-            new Connection(this, view, model).Attach();
+        {
+            var connection = new Connection(this, view, model);
+            if (model is IScreenState) this.views.Add(model, connection);
+            connection.Attach();
+        }
+    }
+
+    public virtual void ReleaseViews()
+    {
+        Dispatcher.UIThread.VerifyAccess();
+        foreach (var item in this.views.ToArray()) item.Value.Release(this, EventArgs.Empty);
     }
 
     // View 연결은 즉시 해제하고 UI 이벤트 구독 해제만 UI 스레드로 넘깁니다.
     private sealed class Connection(ViewManager owner, Control view, object model)
     {
+        public Control View => view;
         private int released;
 
         public void Attach()
@@ -82,7 +95,7 @@ public class ViewManager(ViewManagerConfig config) : ViewLocator(config), IViewM
             catch (Exception error) { LogManager.GetLogger(typeof(ViewManager)).Error(error); }
         }
 
-        private void Release(object sender, EventArgs e)
+        public void Release(object sender, EventArgs e)
         {
             if (Interlocked.Exchange(ref this.released, 1) != 0) return;
             if (model is IViewLifecycleAware lifecycle) lifecycle.ViewReleaseRequested -= this.Release;

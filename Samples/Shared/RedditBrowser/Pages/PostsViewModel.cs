@@ -27,9 +27,12 @@ public partial class PostsViewModel : Screen
     [NotifyCanExecuteChangedFor(nameof(OpenSelectedCommand), nameof(OpenSelectedCommentsCommand))]
     private Post selectedPost;
 
-    public PostsViewModel(IRedditClient client)
+    private readonly Func<Uri, Task> openUri;
+
+    public PostsViewModel(IRedditClient client, Func<Uri, Task> openUri = null)
     {
         this.client = client;
+        this.openUri = openUri;
     }
 
     protected override async Task OnActivatedAsync(CancellationToken cancellationToken)
@@ -61,13 +64,16 @@ public partial class PostsViewModel : Screen
 
     public bool CanOpenSelected => this.SelectedPost != null;
     [RelayCommand(CanExecute = nameof(CanOpenSelected))]
-    public void OpenSelected()
+    public async Task OpenSelected()
     {
         if (this.SelectedPost == null)
             return;
 
         if (Uri.TryCreate(this.SelectedPost.LinkUrl, UriKind.Absolute, out var link) && link.Scheme is "http" or "https")
-            Process.Start(new ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true });
+        {
+            if (this.openUri != null) await this.openUri(link);
+            else Process.Start(new ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true });
+        }
     }
 
     public bool CanOpenSelectedComments => this.SelectedPost != null && this.SelectedPost.NumComments > 0;

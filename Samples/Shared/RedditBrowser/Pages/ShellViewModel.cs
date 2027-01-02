@@ -5,7 +5,7 @@ using System;
 
 namespace Gyedo.Samples.RedditBrowser.Pages;
 
-public class ShellViewModel : Conductor<IScreen>.Collection.OneActive, IRecipient<OpenSubredditRequest>
+public class ShellViewModel : Conductor<IScreen>.Collection.OneActive, IRecipient<OpenSubredditRequest>, IDisposable
 {
     private readonly ISubredditViewModelFactory subredditViewModelFactory;
 
@@ -18,6 +18,9 @@ public class ShellViewModel : Conductor<IScreen>.Collection.OneActive, IRecipien
         this.Taskbar = taskbarViewModel;
         this.subredditViewModelFactory = subredditViewModelFactory;
     }
+
+    // 닫힌 화면도 수신하는 AlwaysMessenger는 예제의 DI 범위를 폐기할 때 해제합니다.
+    public void Dispose() => this.AlwaysMessenger.UnregisterAll(this);
 
     public void Receive(OpenSubredditRequest message) => message.Reply(this.OpenSubredditAsync(message));
 

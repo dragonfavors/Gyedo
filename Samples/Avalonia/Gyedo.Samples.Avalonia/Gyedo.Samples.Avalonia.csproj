@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Gyedo.Samples.Gallery</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Gyedo.Avalonia" />
+    <ProjectReference Include="..\..\..\Source\Gyedo.Avalonia\Gyedo.Avalonia.csproj" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <ProjectReference Include="..\..\Shared\Gyedo.Samples.Shared.csproj" />
+    <AvaloniaResource Include="Assets\*.ttf;Assets\OFL.txt" />
+    <None Update="Assets\OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Features\**\*.axaml;Features\**\*.cs;App.axaml;App.axaml.cs;GalleryBootstrapper.cs;ExampleCatalogView.axaml;ExamplePageView.axaml"
+                      LogicalName="Source/%(RelativeDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,67 @@
+name: Verify desktop, mobile and browser
+
+on:
+  pull_request:
+  push:
+    branches: [development, 'verify/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, platform: Desktop }
+          - { os: ubuntu-latest, platform: Desktop }
+          - { os: macos-latest, platform: Desktop }
+          - { os: ubuntu-latest, platform: Browser, workload: wasm-tools }
+          - { os: ubuntu-latest, platform: Android, workload: android }
+          - { os: xcode-27, platform: iOS, workload: ios }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - name: Install platform workload
+        if: matrix.workload
+        run: dotnet workload install ${{ matrix.workload }}
+      - name: Run desktop regression tests including WPF
+        if: runner.os == 'Windows'
+        run: dotnet test Gyedo.sln -c Release -m:1
+      - name: Run Core, Avalonia and sample tests
+        if: matrix.platform == 'Desktop' && runner.os != 'Windows'
+        run: dotnet test Samples/Gyedo.Avalonia.slnf -c Release -m:1
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'Android'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare Android SDK and emulator
+        if: matrix.platform == 'Android'
+        run: |
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
+          echo no | avdmanager create avd -n gyedo -k "system-images;android-35;google_apis;x86_64"
+          sudo setfacl -m u:"$(id -un)":rw /dev/kvm
+      - name: Build the sample and a new app from the NuGet template
+        shell: pwsh
+        run: ./eng/Verify-Avalonia.ps1 -Platform ${{ matrix.platform }} -Output "$env:RUNNER_TEMP/gyedo"
+      - name: Run both apps on the iOS simulator
+        if: matrix.platform == 'iOS'
+        run: bash eng/smoke-ios.sh "$RUNNER_TEMP/gyedo"
+      - name: Run both apps on the Android emulator
+        if: matrix.platform == 'Android'
+        run: bash eng/smoke-android.sh "$RUNNER_TEMP/gyedo"
+      - name: Load both browser apps in Chromium
+        if: matrix.platform == 'Browser'
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python eng/smoke-browser.py "$RUNNER_TEMP/gyedo"

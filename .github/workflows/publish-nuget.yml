@@ -42,12 +42,6 @@ jobs:
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
-          foreach ($template in Get-ChildItem Source/Gyedo.Templates/templates/*/*.csproj) {
-            [xml]$project = Get-Content $template -Raw
-            $reference = $project.SelectSingleNode('//PackageReference[@Include="Gyedo.Wpf" or @Include="Gyedo.Avalonia"]')
-            $reference.SetAttribute('Version', $env:RELEASE_VERSION)
-            $project.Save($template.FullName)
-          }
           foreach ($id in 'Gyedo.Core', 'Gyedo.Wpf', 'Gyedo.Avalonia', 'Gyedo.Templates') {
             dotnet pack "Source/$id/$id.csproj" -c Release "-p:Version=$env:RELEASE_VERSION" -o artifacts
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -68,13 +62,14 @@ jobs:
             dotnet new $template -n $name -o $app
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
             # External dependencies were restored during the solution build.
-            dotnet restore "$app/$name.csproj" --source $feed
+            $project = if ($platform -eq 'Wpf') { "$app/$name.csproj" } else { "$app/$name.Desktop/$name.Desktop.csproj" }
+            dotnet restore $project --source $feed
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            $assets = Get-Content "$app/obj/project.assets.json" -Raw | ConvertFrom-Json -AsHashtable
+            $assets = Get-Content "$(Split-Path $project)/obj/project.assets.json" -Raw | ConvertFrom-Json -AsHashtable
             foreach ($id in 'Gyedo.Core', "Gyedo.$platform") {
               if (-not $assets.libraries.Contains("$id/$env:RELEASE_VERSION")) { throw "Unexpected $id version" }
             }
-            dotnet build "$app/$name.csproj" -c Release --no-restore
+            dotnet build $project -c Release --no-restore
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
 

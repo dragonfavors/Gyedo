@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Gyedo.Avalonia.InAppLayer"
+             KeyboardNavigation.TabNavigation="Cycle">
+    <Border x:Name="Backdrop" Background="Transparent">
+        <Border x:Name="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
+            <Grid RowDefinitions="Auto,*">
+                <Grid ColumnDefinitions="*,Auto" Margin="18,10,12,8">
+                    <TextBlock x:Name="Heading" VerticalAlignment="Center" FontSize="16"
+                               FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <Button x:Name="DismissButton" Grid.Column="1" />
+                </Grid>
+                <ContentControl Grid.Row="1" x:Name="Body" HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch" />
+            </Grid>
+        </Border>
+    </Border>
+</UserControl>

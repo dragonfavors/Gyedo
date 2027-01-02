@@ -215,6 +215,7 @@ public class Screen : ValidatingModelBase, IScreen, IViewLifecycleAware
             this.StateChanged?.Invoke(this, new ScreenStateChangedEventArgs(this.ScreenState, previous)));
 
     /// <summary>Toolkit의 활성 메시지 수신 등록만 수행합니다. 사용자 훅은 OnActivatedAsync입니다.</summary>
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Toolkit 메시지 수신자와 생성된 등록 코드를 보존해야 합니다.")]
     protected sealed override void OnActivated() => base.OnActivated();
     /// <summary>Toolkit의 메시지 수신 해제만 수행합니다. 사용자 훅은 OnDeactivatedAsync입니다.</summary>
     protected sealed override void OnDeactivated() => base.OnDeactivated();

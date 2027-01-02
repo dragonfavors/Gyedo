@@ -1,0 +1,23 @@
+<UserControl MaxHeight="620" MaxWidth="900" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Gyedo.Samples.Playground"
+        x:DataType="local:SourceViewModel"
+        x:Class="Gyedo.Samples.Playground.SourceView">
+    <DockPanel Background="{StaticResource Paper}">
+        <DockPanel DockPanel.Dock="Top" Margin="22,16">
+            <Button DockPanel.Dock="Right" Content="닫기" Command="{Binding DoneCommand}" VerticalAlignment="Center" IsCancel="True"/>
+            <StackPanel Margin="0,0,24,0" Spacing="5">
+                <TextBlock Text="{Binding SelectedFile}" Classes="title"/>
+                <TextBlock Text="{Binding Explanation}" Classes="body"/>
+            </StackPanel>
+        </DockPanel>
+        <ComboBox x:Name="Picker" DockPanel.Dock="Top" ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}"
+                  HorizontalAlignment="Stretch" Margin="12,0,12,10" AutomationProperties.Name="소스 파일 선택"/>
+        <ListBox x:Name="Files" DockPanel.Dock="Left" ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}"
+                 Background="White" Width="240" Padding="10" FontSize="14" AutomationProperties.Name="소스 파일"/>
+        <TextBox Text="{Binding Source, Mode=OneWay}" FontFamily="{StaticResource CodeFont}" FontSize="15" AcceptsReturn="True"
+                 IsReadOnly="True" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                 Background="#14233D" Foreground="#E8EFFF" SelectionBrush="#527DEC" BorderThickness="0" Padding="18"
+                 AutomationProperties.Name="소스 코드"/>
+    </DockPanel>
+</UserControl>

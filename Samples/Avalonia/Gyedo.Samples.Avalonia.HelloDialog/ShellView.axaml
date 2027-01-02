@@ -1,9 +1,0 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="Gyedo.Samples.HelloDialog.ShellView"
-        Width="430" Height="200" WindowStartupLocation="CenterScreen">
-    <StackPanel Margin="24" Spacing="16" VerticalAlignment="Center">
-        <TextBlock Text="{Binding NameString}" TextWrapping="Wrap"/>
-        <Button Command="{Binding ShowDialogCommand}" IsDefault="True">Show Dialog</Button>
-    </StackPanel>
-</Window>

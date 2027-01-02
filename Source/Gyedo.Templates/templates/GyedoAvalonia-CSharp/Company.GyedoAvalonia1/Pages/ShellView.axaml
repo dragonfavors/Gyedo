@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Company.GyedoAvalonia1.Pages"
+             x:DataType="local:ShellViewModel"
+             x:Class="Company.GyedoAvalonia1.Pages.ShellView">
+    <ScrollViewer>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" Spacing="16">
+            <TextBlock Text="Hello Gyedo!" FontSize="30" HorizontalAlignment="Center" />
+            <Button Content="Platform dialog" Command="{Binding PlatformCommand}" HorizontalAlignment="Stretch" />
+            <Button Content="In-app dialog" Command="{Binding InAppCommand}" HorizontalAlignment="Stretch" />
+            <TextBlock Text="{Binding Result}" HorizontalAlignment="Center" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

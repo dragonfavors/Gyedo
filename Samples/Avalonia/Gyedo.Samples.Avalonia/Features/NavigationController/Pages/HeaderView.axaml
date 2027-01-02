@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Gyedo.Samples.NavigationController.Pages"
+        x:DataType="local:HeaderViewModel"
+        x:Class="Gyedo.Samples.NavigationController.Pages.HeaderView">
+    <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Go to" VerticalAlignment="Center"/>
+        <Button Command="{Binding NavigateToPage1Command}">Page 1</Button>
+        <Button Command="{Binding NavigateToPage2Command}">Page 2</Button>
+    </StackPanel>
+</UserControl>

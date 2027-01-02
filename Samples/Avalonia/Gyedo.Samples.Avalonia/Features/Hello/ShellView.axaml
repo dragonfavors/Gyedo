@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Gyedo.Samples.Hello"
+        x:DataType="local:ShellViewModel"
+        x:Class="Gyedo.Samples.Hello.ShellView">
+    <StackPanel Margin="24" Spacing="14" VerticalAlignment="Center">
+        <TextBox Text="{Binding Name}" PlaceholderText="이름"/>
+        <Button Command="{Binding SayHelloCommand}" IsDefault="True">Say Hello</Button>
+    </StackPanel>
+</UserControl>

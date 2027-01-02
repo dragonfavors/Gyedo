@@ -1,0 +1,25 @@
+<UserControl x:Class="Gyedo.Samples.DesignMode.ShellView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:g="https://github.com/dragonfavors/Gyedo"
+             xmlns:vm="clr-namespace:Gyedo.Samples.DesignMode;assembly=Gyedo.Samples.Shared">
+    <UserControl.Resources>
+        <vm:JustIntellisenseViewModel x:Key="Intellisense"/>
+        <vm:SelfSetupViewModel x:Key="SelfSetup"/>
+        <vm:ComposedViewModelsViewModel x:Key="Composed"/>
+    </UserControl.Resources>
+    <TabControl ItemContainerStyle="{StaticResource SampleTab}">
+        <TabItem Header="디자인 타입">
+            <ContentControl g:View.Model="{StaticResource Intellisense}" Margin="16"/>
+        </TabItem>
+        <TabItem Header="생성자 데이터">
+            <ContentControl g:View.Model="{StaticResource SelfSetup}" Margin="16"/>
+        </TabItem>
+        <TabItem Header="ViewModelLocator">
+            <ContentControl g:View.Model="{Binding UsingViewModelLocatorViewModel, Source={StaticResource ViewModelLocator}}" Margin="16"/>
+        </TabItem>
+        <TabItem Header="화면 조합">
+            <ContentControl g:View.Model="{StaticResource Composed}" Margin="16"/>
+        </TabItem>
+    </TabControl>
+</UserControl>

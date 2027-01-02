@@ -2,3 +2,4 @@
 *.xaml	eol=crlf
 *.ps1   eol=crlf
 *       text=auto
+*.sh    eol=lf

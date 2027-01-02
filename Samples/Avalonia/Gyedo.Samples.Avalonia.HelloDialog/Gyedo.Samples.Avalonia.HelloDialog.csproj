@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <RootNamespace>Gyedo.Samples.HelloDialog</RootNamespace>
-  </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="..\..\Shared\HelloDialog\**\*.cs" LinkBase="Shared" />
-  </ItemGroup>
-</Project>

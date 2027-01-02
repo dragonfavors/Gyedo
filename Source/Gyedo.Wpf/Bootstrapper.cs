@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using System.Threading.Tasks;
 
@@ -10,7 +11,7 @@ namespace Gyedo;
 /// 루트 ViewModel이 필요 없으면 <see cref="HostBootstrapperBase"/>를 사용합니다.
 /// </remarks>
 /// <typeparam name="TRootViewModel">Type of the root ViewModel. This will be instantiated and displayed</typeparam>
-public abstract class Bootstrapper<TRootViewModel> : HostBootstrapperBase where TRootViewModel : class
+public abstract class Bootstrapper<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TRootViewModel> : HostBootstrapperBase where TRootViewModel : class
 {
     private TRootViewModel _rootViewModel;
 

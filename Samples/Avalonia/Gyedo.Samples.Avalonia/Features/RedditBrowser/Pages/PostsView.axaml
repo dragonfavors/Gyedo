@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Gyedo.Samples.RedditBrowser.Pages"
+        x:DataType="local:PostsViewModel"
+        xmlns:api="using:Gyedo.Samples.RedditBrowser.RedditApi"
+        x:Class="Gyedo.Samples.RedditBrowser.Pages.PostsView">
+    <DockPanel>
+        <Button DockPanel.Dock="Top" Command="{Binding CloseCommand}" Margin="0,8">Close</Button>
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,10">
+            <Button Command="{Binding PrevCommand}">Prev</Button>
+            <Button Command="{Binding OpenSelectedCommand}">Open link</Button>
+            <Button Command="{Binding OpenSelectedCommentsCommand}">Open comments</Button>
+            <Button Command="{Binding NextCommand}">Next</Button>
+        </WrapPanel>
+        <ListBox ItemsSource="{Binding PostCollection.Posts}" SelectedItem="{Binding SelectedPost}" DoubleTapped="OnDoubleTapped">
+            <ListBox.ItemTemplate><DataTemplate x:DataType="api:Post"><TextBlock Text="{Binding Title}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

@@ -1,6 +1,0 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="Gyedo.Samples.OverridingViewManager.CustomWindow"
-        Title="Custom ViewManager" Width="450" Height="195" WindowStartupLocation="CenterScreen">
-    <TextBlock Text="CustomViewManager가 ShellViewModel을 CustomWindow에 연결했습니다." Margin="22" VerticalAlignment="Center" TextWrapping="Wrap"/>
-</Window>

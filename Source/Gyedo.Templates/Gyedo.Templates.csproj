@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <TargetFramework>net11.0</TargetFramework>
@@ -22,9 +22,22 @@
   </PropertyGroup>
   
   <ItemGroup>
-    <Content Include="templates\**\*" Exclude="templates\**\bin\**;templates\**\obj\**;templates\Directory.Build.props" />
+    <TemplateApp Include="templates\GyedoApplication-CSharp\Company.GyedoApplication1.csproj;templates\GyedoAvalonia-CSharp\Company.GyedoAvalonia1\Company.GyedoAvalonia1.csproj" />
+    <Content Include="templates\**\*" Exclude="templates\**\bin\**;templates\**\obj\**;templates\Directory.Build.props;@(TemplateApp)" />
     <Compile Remove="**\*" />
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\LICENSE.txt" Pack="true" PackagePath="\" />
   </ItemGroup>
+
+  <!-- 저장소의 프로젝트를 바꾸지 않고 패키지에 넣을 사본에만 버전을 기록합니다. -->
+  <Target Name="PrepareTemplateReferences" BeforeTargets="_GetPackageFiles">
+    <Copy SourceFiles="@(TemplateApp)" DestinationFiles="@(TemplateApp->'$(IntermediateOutputPath)%(Identity)')" />
+    <XmlPoke XmlInputPath="$(IntermediateOutputPath)%(TemplateApp.Identity)"
+             Query="//PackageReference[@Include='Gyedo.Wpf' or @Include='Gyedo.Avalonia']/@Version"
+             Value="$(PackageVersion)" />
+    <ItemGroup>
+      <None Include="$(IntermediateOutputPath)%(TemplateApp.Identity)" Pack="true"
+            PackagePath="content/%(TemplateApp.Identity)" />
+    </ItemGroup>
+  </Target>
 </Project>

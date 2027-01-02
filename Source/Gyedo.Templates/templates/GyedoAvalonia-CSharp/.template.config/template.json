@@ -3,7 +3,7 @@
   "author": "Antony Male;dragonfavors",
   "classifications": ["Common", "Avalonia", "MVVM", "Gyedo"],
   "name": "Gyedo Avalonia Application",
-  "description": ".NET 11용 Gyedo Avalonia 데스크톱 애플리케이션",
+  "description": ".NET 11용 Gyedo Avalonia 공통 앱과 Desktop, Android, iOS, Browser 실행 프로젝트",
   "identity": "Gyedo.Templates.Avalonia",
   "shortName": "gyedo-avalonia",
   "tags": { "language": "C#", "type": "project" },

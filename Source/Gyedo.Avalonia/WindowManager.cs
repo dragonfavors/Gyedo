@@ -30,7 +30,7 @@ public sealed class WindowManager(IViewManager views, IClassicDesktopStyleApplic
 
     private Window FindOwner(object model)
     {
-        if (model != null) return views.GetView(model) is Window { IsVisible: true } owner
+        if (model != null) return views.GetView(model) is { } view && TopLevel.GetTopLevel(view) is Window { IsVisible: true } owner
             ? owner : throw new InvalidOperationException("소유 화면이 열린 창에 연결되어 있지 않습니다.");
         return this.Windows.LastOrDefault(x => x.IsActive)
             ?? this.Windows.LastOrDefault(x => x.IsVisible)
@@ -42,8 +42,16 @@ public sealed class WindowManager(IViewManager views, IClassicDesktopStyleApplic
     {
         Dispatcher.UIThread.VerifyAccess();
         var owner = isDialog || ownerViewModel != null ? this.FindOwner(ownerViewModel) : null;
-        if (views.CreateAndBindViewForModelIfNecessary(model) is not Window window)
-            throw new GyedoInvalidViewTypeException("창으로 표시할 View는 Avalonia Window여야 합니다.");
+        var view = views.CreateAndBindViewForModelIfNecessary(model);
+        if (view is not Window && (view.Parent != null || TopLevel.GetTopLevel(view) != null))
+            throw new InvalidOperationException("이미 열린 화면입니다.");
+        var window = view as Window ?? new Window
+        {
+            Content = view,
+            DataContext = model,
+            WindowStartupLocation = owner == null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
+            SizeToContent = isDialog ? SizeToContent.WidthAndHeight : SizeToContent.Manual
+        };
         if (model is IHaveDisplayName && !window.IsSet(Window.TitleProperty))
             window.Bind(Window.TitleProperty, new Binding(nameof(IHaveDisplayName.DisplayName)) { Source = model });
 
@@ -89,6 +97,8 @@ public sealed class WindowManager(IViewManager views, IClassicDesktopStyleApplic
     private sealed class AvaloniaSession(Window window, object model, Window owner)
         : WindowSession(window, model, new ApplicationDispatcher(), owner)
     {
+        protected override IWindowLifetime ChildWindows => DesktopInAppWindowService.Find(this.Window);
+
         protected override void Subscribe()
         {
             this.Window.Closing += this.OnClosing;

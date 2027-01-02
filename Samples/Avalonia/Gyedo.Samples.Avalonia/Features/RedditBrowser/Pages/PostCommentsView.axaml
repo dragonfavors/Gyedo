@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Gyedo.Samples.RedditBrowser.Pages"
+        x:DataType="local:PostCommentsViewModel"
+        xmlns:api="using:Gyedo.Samples.RedditBrowser.RedditApi"
+        x:Class="Gyedo.Samples.RedditBrowser.Pages.PostCommentsView">
+    <DockPanel>
+        <Button DockPanel.Dock="Top" Command="{Binding GoBackCommand}" Margin="0,8">Back</Button>
+        <TreeView ItemsSource="{Binding CommentCollection.Comments}">
+            <TreeView.ItemTemplate>
+                <TreeDataTemplate x:DataType="api:Comment" ItemsSource="{Binding Replies}">
+                    <StackPanel MaxWidth="630">
+                        <TextBlock Text="{Binding Author}" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding Body}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </TreeDataTemplate>
+            </TreeView.ItemTemplate>
+        </TreeView>
+    </DockPanel>
+</UserControl>

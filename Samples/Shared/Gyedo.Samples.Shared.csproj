@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Gyedo.Samples</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Source\Gyedo.Core\Gyedo.Core.csproj" />
+    <PackageReference Include="FluentValidation" Version="10.4.0" />
+    <PackageReference Include="RestEase" Version="1.5.5" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <EmbeddedResource Include="**\*.cs" Exclude="bin\**;obj\**"
+                      LogicalName="Source/%(RelativeDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

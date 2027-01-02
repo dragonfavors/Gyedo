@@ -33,6 +33,7 @@ obj/
 #NuGet
 packages/
 *.nupkg
+/artifacts/
 
 #Installer
 installer/Output

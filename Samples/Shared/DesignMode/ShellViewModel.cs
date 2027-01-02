@@ -1,7 +1,3 @@
-﻿using System;
-
 namespace Gyedo.Samples.DesignMode;
 
-public class ShellViewModel
-{
-}
+public sealed class ShellViewModel : Screen { }
