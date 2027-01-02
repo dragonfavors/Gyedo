@@ -20,7 +20,7 @@ jobs:
           - { os: macos-latest, platform: Desktop }
           - { os: ubuntu-latest, platform: Browser, workload: wasm-tools }
           - { os: ubuntu-latest, platform: Android, workload: android }
-          - { os: xcode-27, platform: iOS, workload: ios }
+          - { os: xcode-27, platform: iOS }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -30,6 +30,12 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '11.0.x'
+      - name: Select matching Xcode and .NET for iOS
+        if: matrix.platform == 'iOS'
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_27.3.app/Contents/Developer
+          xcodebuild -version
+          dotnet workload install ios --version 11.0.101.2
       - name: Install platform workload
         if: matrix.workload
         run: dotnet workload install ${{ matrix.workload }}
